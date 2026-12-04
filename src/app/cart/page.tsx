@@ -11,12 +11,14 @@ import Reveal, { RevealGroup } from "@/components/Reveal";
 import { RibbonDivider } from "@/components/Decor";
 import { useCart } from "@/context/CartContext";
 import { formatPrice, imageUrl, products } from "@/data/products";
-import { applyCoupon, COUPONS, FREE_SHIPPING_ABOVE, GIFT_WRAPS, FLAT_SHIPPING } from "@/lib/site";
+import { applyCoupon, FREE_SHIPPING_ABOVE, GIFT_WRAPS, FLAT_SHIPPING } from "@/lib/site";
+import { useCoupons } from "@/hooks/useCoupons";
 import { analytics, itemOf } from "@/lib/analytics";
 
 export default function CartPage() {
   const cart = useCart();
   const { lines, subtotal, wrapTotal, coupon, giftMessage, hidePrice } = cart;
+  const coupons = useCoupons();
   const [codeInput, setCodeInput] = useState(coupon);
   const [codeNote, setCodeNote] = useState("");
 
@@ -25,8 +27,8 @@ export default function CartPage() {
   const goods = subtotal + wrapTotal;
 
   const discountResult = useMemo(
-    () => (coupon ? applyCoupon(coupon, goods) : null),
-    [coupon, goods]
+    () => (coupon ? applyCoupon(coupon, goods, coupons) : null),
+    [coupon, goods, coupons]
   );
   const discount = discountResult?.ok ? discountResult.discount : 0;
   const freeShip = discountResult?.ok ? discountResult.freeShipping : false;
@@ -47,7 +49,7 @@ export default function CartPage() {
 
   function submitCoupon(e: React.FormEvent) {
     e.preventDefault();
-    const result = applyCoupon(codeInput, goods);
+    const result = applyCoupon(codeInput, goods, coupons);
     if (!result.ok) { setCodeNote(result.message); return; }
     cart.setCoupon(result.coupon.code);
     setCodeNote("");
@@ -209,7 +211,7 @@ export default function CartPage() {
             </p>
           )}
           <div className="coupon-hints">
-            {COUPONS.filter(c => c.code !== coupon).slice(0, 2).map(c => (
+            {coupons.filter(c => c.code !== coupon).slice(0, 2).map(c => (
               <button key={c.code} className="chip" onClick={() => { setCodeInput(c.code); cart.setCoupon(c.code); }}>
                 {c.code} · {c.label}
               </button>

@@ -89,8 +89,8 @@ export function shippingFor(subtotal: number, option: string) {
   return chosen.flat;
 }
 
-export function applyCoupon(code: string, subtotal: number) {
-  const coupon = COUPONS.find(c => c.code === code.trim().toUpperCase());
+export function applyCoupon(code: string, subtotal: number, list: Coupon[] = COUPONS) {
+  const coupon = list.find(c => c.code === code.trim().toUpperCase());
   if (!coupon) return { ok: false as const, message: "That code isn't valid." };
   if (subtotal < coupon.minCart)
     return { ok: false as const, message: `Add ₹${(coupon.minCart - subtotal).toLocaleString("en-IN")} more to use ${coupon.code}.` };

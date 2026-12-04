@@ -13,6 +13,7 @@ import {
   applyCoupon, DELIVERY_OPTIONS, FLAT_SHIPPING, FREE_SHIPPING_ABOVE,
   GIFT_WRAPS, PAYMENT_METHODS, checkPincode
 } from "@/lib/site";
+import { useCoupons } from "@/hooks/useCoupons";
 import { analytics, itemOf } from "@/lib/analytics";
 import { celebrate } from "@/lib/confetti";
 import { payWithRazorpay, razorpayConfigured } from "@/lib/integrations/razorpayCheckout";
@@ -37,6 +38,7 @@ export default function CheckoutPage() {
   const [sendDirect, setSendDirect] = useState(false);
   const [recipient, setRecipient] = useState({ name: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "" });
   const [delivery, setDelivery] = useState("standard");
+  const coupons = useCoupons();
   const [deliveryDate, setDeliveryDate] = useState("");
   const [payment, setPayment] = useState("upi");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -46,7 +48,7 @@ export default function CheckoutPage() {
   const [paymentPending, setPaymentPending] = useState(false);
 
   const goods = subtotal + wrapTotal;
-  const discountResult = coupon ? applyCoupon(coupon, goods) : null;
+  const discountResult = coupon ? applyCoupon(coupon, goods, coupons) : null;
   const discount = discountResult?.ok ? discountResult.discount : 0;
   const freeShip = discountResult?.ok ? discountResult.freeShipping : false;
 

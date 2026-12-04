@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag } from "lucide-react";
+import MobileDrawer from "@/components/MobileDrawer";
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import MegaSearch from "@/components/MegaSearch";
@@ -27,8 +28,14 @@ export default function StoreHeader() {
       </div>
 
       <header className={`site-header ${stuck ? "header-stuck" : ""}`}>
-        <button className="icon-button mobile-menu" aria-label="Toggle navigation" onClick={() => setOpen(v => !v)}>
-          {open ? <X /> : <Menu />}
+        <button
+          className="icon-button mobile-menu"
+          aria-label="Open menu"
+          aria-expanded={open}
+          aria-controls="mobile-drawer"
+          onClick={() => setOpen(true)}
+        >
+          <Menu />
         </button>
 
         {/* a real page load, not a client route change, so the ribbon plays again */}
@@ -50,16 +57,16 @@ export default function StoreHeader() {
           </Link>
         </div>
 
-        <nav className={`nav-left ${open ? "nav-open" : ""}`}>
-          {NAV.map(item => (
-            <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</Link>
-          ))}
-          <Link href="/contact" onClick={() => setOpen(false)}>GET IN TOUCH</Link>
-          <Link href="/faq" onClick={() => setOpen(false)}>HELP</Link>
+        {/* desktop nav only; small screens get the drawer below */}
+        <nav className="nav-left">
+          {NAV.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+          <Link href="/contact">GET IN TOUCH</Link>
+          <Link href="/faq">HELP</Link>
         </nav>
       </header>
 
       <NoticeBar />
+      <MobileDrawer open={open} onClose={() => setOpen(false)} />
     </>
   );
 }

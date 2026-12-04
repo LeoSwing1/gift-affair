@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPrisma, type Row, type Tx } from "@/lib/prisma";
 import { orderEmailHtml, sendBrevoEmail } from "@/lib/brevo";
 import { applyCoupon, GIFT_WRAPS, shippingFor } from "@/lib/site";
+import { liveCoupons } from "@/lib/coupons-server";
 
 const DELIVERY_IDS = ["standard", "express", "scheduled"] as const;
 export async function POST(request: NextRequest) {
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
       let couponCode: string | null = null;
       let freeShipping = false;
       if (typeof body.coupon === "string" && body.coupon.trim()) {
-        const result = applyCoupon(body.coupon, (subtotalPaise + wrapPaise) / 100);
+        const result = applyCoupon(body.coupon, (subtotalPaise + wrapPaise) / 100, await liveCoupons());
         if (result.ok) {
           discountPaise = (result.discount ?? 0) * 100;
           couponCode = result.coupon.code;

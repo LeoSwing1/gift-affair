@@ -113,3 +113,17 @@ model Notice {
 
   @@index([active, position])
 }
+
+model Coupon {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  label     String
+  type      String   @default("percent") // percent | flat | shipping
+  value     Int      @default(0)
+  minCart   Int      @default(0)
+  active    Boolean  @default(true)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([active, position])
+}

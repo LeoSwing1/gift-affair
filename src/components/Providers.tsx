@@ -6,6 +6,7 @@ import RouteTransition from "@/components/RouteTransition";
 import Interactive from "@/components/Interactive";
 import RibbonIntro from "@/components/RibbonIntro";
 import PageFade from "@/components/PageFade";
+import SmoothScroll from "@/components/SmoothScroll";
 
 /**
  * Two loaders, two jobs.
@@ -22,6 +23,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <CartProvider>
       {!introDone && <RibbonIntro onFinish={() => setIntroDone(true)} />}
+      <span className="grain" aria-hidden="true" />
+      <SmoothScroll />
       <PageFade />
       <RouteTransition />
       <Interactive />
