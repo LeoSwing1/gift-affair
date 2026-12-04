@@ -9,6 +9,7 @@ import PageFade from "@/components/PageFade";
 import SmoothScroll from "@/components/SmoothScroll";
 import AmbientParticles from "@/components/AmbientParticles";
 import ScrollAnimator from "@/components/ScrollAnimator";
+import CartToast from "@/components/CartToast";
 
 /**
  * Two loaders, two jobs.
@@ -28,6 +29,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <span className="grain" aria-hidden="true" />
       <AmbientParticles />
       <ScrollAnimator />
+      <CartToast />
       <SmoothScroll />
       <PageFade />
       <RouteTransition />

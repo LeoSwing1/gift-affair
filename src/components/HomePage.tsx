@@ -32,7 +32,6 @@ export default function HomePage() {
   const introDone = true;
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [notice, setNotice] = useState("");
   const [featured, setFeatured] = useState(catalogue);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterConsent, setNewsletterConsent] = useState(false);
@@ -116,7 +115,7 @@ export default function HomePage() {
           <span className="blob blob-shop" aria-hidden="true" /><ConfettiField density={10} />
           <div className="section-heading" data-reveal><div><span className="eyebrow">THE ONES EVERYONE LOVES</span><h2>Little boxes of <i>happiness.</i></h2></div><Link href="/shop" className="text-link">SHOP ALL GIFTS <ArrowUpRight size={15}/></Link></div>
           <span className="rule-draw" aria-hidden="true" />
-          <div className="product-grid" data-stagger>{featured.slice(0,4).map((p) => <ProductCard key={p.slug} product={p} listName="Home" onAdded={(n) => setNotice(`${n} added to your bag.`)} />)}</div>
+          <div className="product-grid" data-stagger>{featured.slice(0,4).map((p) => <ProductCard key={p.slug} product={p} listName="Home" />)}</div>
         </section>
 
         <RibbonDivider />
@@ -141,7 +140,6 @@ export default function HomePage() {
         <ReviewsSection />
 
         <SiteFooter />
-        {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss"><X size={15}/></button></div>}
       </div>
     </main>
   );

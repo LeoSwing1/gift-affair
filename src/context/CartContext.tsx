@@ -36,6 +36,9 @@ type CartContextValue = {
   setGiftMessage: (message: string) => void;
   setHidePrice: (value: boolean) => void;
   clear: () => void;
+  /** last item added, with a changing stamp so repeat adds still fire */
+  lastAdded: { name: string; slug: string; at: number } | null;
+  dismissLastAdded: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -50,6 +53,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [giftMessage, setGiftMessage] = useState("");
   const [hidePrice, setHidePrice] = useState(true);
   const [ready, setReady] = useState(false);
+  const [lastAdded, setLastAdded] = useState<{ name: string; slug: string; at: number } | null>(null);
 
   useEffect(() => {
     try {
@@ -90,7 +94,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return {
       lines, count, subtotal, wrapTotal, coupon, giftMessage, hidePrice,
 
-      add: (product, quantity = 1, options = {}) => setLines(current => {
+      lastAdded,
+      dismissLastAdded: () => setLastAdded(null),
+
+      add: (product, quantity = 1, options = {}) => {
+        setLastAdded({ name: product.name, slug: product.slug, at: Date.now() });
+        return setLines(current => {
         const wrap = options.wrap ?? (options.giftWrap ? "classic" : "none");
         const existing = current.find(line => line.slug === product.slug);
         if (existing) {
@@ -109,7 +118,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           price: product.price,
           image: product.images?.[0]
         }];
-      }),
+        });
+      },
 
       update: (slug, quantity) => setLines(current =>
         quantity < 1
@@ -132,7 +142,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setCoupon, setGiftMessage, setHidePrice,
       clear: () => { setLines([]); setCoupon(""); setGiftMessage(""); }
     };
-  }, [lines, coupon, giftMessage, hidePrice]);
+  }, [lines, coupon, giftMessage, hidePrice, lastAdded]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

@@ -41,7 +41,6 @@ export default function ShopPage() {
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [shown, setShown] = useState(PAGE_SIZE);
   const [drawer, setDrawer] = useState(false);
-  const [toast, setToast] = useState("");
   const searchTimer = useRef<number | undefined>(undefined);
 
   /* catalogue: database when configured, bundled demo data otherwise */
@@ -275,7 +274,7 @@ export default function ShopPage() {
             <>
               <RevealGroup className="product-grid shop-product-grid" step={55}>
                 {results.slice(0, shown).map(p => (
-                  <ProductCard key={p.slug} product={p} listName="Shop" onAdded={n => setToast(`${n} added to your bag.`)} />
+                  <ProductCard key={p.slug} product={p} listName="Shop" />
                 ))}
               </RevealGroup>
               {shown < results.length && (
@@ -316,12 +315,6 @@ export default function ShopPage() {
         </div>
       </div>
       {drawer && <div className="drawer-veil" onClick={() => setDrawer(false)} aria-hidden="true" />}
-
-      {toast && (
-        <div className="toast" role="status">
-          {toast}<button onClick={() => setToast("")} aria-label="Dismiss"><X size={15} /></button>
-        </div>
-      )}
     </main>
   );
 }
