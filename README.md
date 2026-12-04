@@ -1,4 +1,4 @@
-# Gift Affair — storefront
+# Gift Affairs — storefront
 
 Gifting e-commerce built on Next.js 15 (App Router), TypeScript and Prisma.
 The whole site runs with **no configuration at all** — it falls back to a

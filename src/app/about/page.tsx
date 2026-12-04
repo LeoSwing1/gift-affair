@@ -5,6 +5,9 @@ import StoreHeader from "@/components/StoreHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PageHero from "@/components/PageHero";
 import Reveal, { RevealGroup } from "@/components/Reveal";
+import StatsBand from "@/components/StatsBand";
+import ParticleField from "@/components/ParticleField";
+import ReviewsSection from "@/components/ReviewsSection";
 import { RibbonDivider, Bow, KnotRule } from "@/components/Decor";
 import { BRAND, TRUST } from "@/lib/site";
 import { imageUrl } from "@/data/products";
@@ -60,6 +63,8 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
+      <StatsBand />
+
       <RibbonDivider />
 
       <section className="section">
@@ -81,7 +86,9 @@ export default function AboutPage() {
         {TRUST.map(t => <div key={t.title}><strong>{t.title.toUpperCase()}</strong><span>{t.note}</span></div>)}
       </Reveal>
 
-      <section className="quote-section">
+      <ReviewsSection />
+
+      <section className="quote-section is-live"><ParticleField />
         <span className="quote-mark">&ldquo;</span>
         <p>The best gifts aren&apos;t just opened.<br /><i>They&apos;re remembered.</i></p>
         <span className="eyebrow">{BRAND.name.toUpperCase()} PROMISE</span>

@@ -10,7 +10,7 @@ type Piece = {
   color: string; shape: "strip" | "tag" | "knot"; life: number; ttl: number;
 };
 
-const COLORS = ["#ff0f6b", "#ff9d00", "#ffd23f", "#7b2bff", "#00c2a3", "#fff6cf"];
+const COLORS = ["#8e3cc0", "#a95fd0", "#c999e3", "#5a1769", "#c9a15b", "#f3e4fb"];
 
 let canvas: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;

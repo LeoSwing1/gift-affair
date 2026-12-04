@@ -4,8 +4,8 @@
  */
 
 export const BRAND = {
-  name: "Gift Affair",
-  tagline: "UNWRAP THE EXTRAORDINARY",
+  name: "Gift Affairs",
+  tagline: "BEAUTIFUL AFFAIRS OF GIFTS AND FEELINGS",
   /** Change once the final domain is confirmed. */
   domain: process.env.NEXT_PUBLIC_SITE_URL || "https://thegiftaffair.in",
   email: "hello@thegiftaffair.in",
@@ -37,10 +37,10 @@ export const EXPRESS_SHIPPING = 249;
 export const GST_RATE = 0.18;
 
 export const GIFT_WRAPS = [
-  { id: "none", label: "No wrap", note: "Shipped in our standard gift box", price: 0, swatch: "#efe6ea" },
-  { id: "classic", label: "Classic gold", note: "Kraft wrap, hand-tied gold ribbon", price: 99, swatch: "linear-gradient(135deg,#ffe985,#ffb400)" },
-  { id: "festive", label: "Festive", note: "Brocade wrap with a marigold knot", price: 149, swatch: "linear-gradient(135deg,#ff9d00,#ff0f6b)" },
-  { id: "premium", label: "Premium velvet", note: "Velvet sleeve, wax seal and satin bow", price: 249, swatch: "linear-gradient(135deg,#7b2bff,#ff0f6b)" }
+  { id: "none", label: "No wrap", note: "Shipped in our standard gift box", price: 0, swatch: "#ece2f4" },
+  { id: "classic", label: "Signature lilac", note: "Kraft wrap, hand-tied satin ribbon", price: 99, swatch: "linear-gradient(135deg,#f3e4fb,#a95fd0)" },
+  { id: "festive", label: "Festive gold", note: "Brocade wrap with a gold-threaded knot", price: 149, swatch: "linear-gradient(135deg,#f3e7d2,#c9a15b)" },
+  { id: "premium", label: "Premium velvet", note: "Velvet sleeve, wax seal and satin bow", price: 249, swatch: "linear-gradient(135deg,#5a1769,#a95fd0)" }
 ] as const;
 
 export const DELIVERY_OPTIONS = [
@@ -130,3 +130,23 @@ export const TRUST = [
   { title: "Pan-India delivery", note: "Tracked courier on every order" },
   { title: "Real people", note: `WhatsApp us on ${BRAND.phone}` }
 ];
+
+/* ───────────────── proof numbers ─────────────────
+   PLACEHOLDER FIGURES — confirm each one with the client's real data
+   before launch and delete this comment. Unverifiable claims on a
+   storefront are misleading advertising, and Google and Meta both
+   reject ads that carry them.
+   Pull the real numbers from: order count in the admin panel, the
+   Google Business Profile rating, and your own delivery records. */
+export const STATS = [
+  { value: 5000, suffix: "+", label: "Gifts shipped", note: "Across India since 2023" },
+  { value: 4.9, decimals: 1, label: "Average rating", note: "From verified buyers" },
+  { value: 1200, suffix: "+", label: "Happy senders", note: "Many of them repeat" },
+  { value: 48, suffix: " hr", label: "Replacement promise", note: "If it arrives damaged" }
+] as const;
+
+/** Shown above the reviews wall. Same caveat as STATS. */
+export const REVIEW_SUMMARY = {
+  headline: "Rated for the surprise, not just the parcel",
+  sub: "What people say after the box is opened"
+};

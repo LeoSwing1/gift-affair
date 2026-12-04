@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
         items: { create: orderItems }
       }, include: { items: true } });
     }, { maxWait: 10000, timeout: 20000 });
-    const mail = await sendBrevoEmail({ to: created.email, name: created.customerName, subject: `We received your Gift Affair order ${created.orderNumber}`, htmlContent: orderEmailHtml(created) });
+    const mail = await sendBrevoEmail({ to: created.email, name: created.customerName, subject: `We received your Gift Affairs order ${created.orderNumber}`, htmlContent: orderEmailHtml(created) });
     await prisma.emailEvent.create({ data: { recipient: created.email, template: "order_received", status: mail.sent ? "SENT" : "SKIPPED", providerId: mail.sent ? String((mail as any).data?.messageId || "") : null, error: mail.sent ? null : mail.reason } }).catch(() => undefined);
     return NextResponse.json({ ok: true, orderNumber: created.orderNumber, totalPaise: created.totalPaise, email: mail.sent ? "sent" : "not_configured" }, { status: 201 });
   } catch (error) {

@@ -8,6 +8,7 @@ import PageHero from "@/components/PageHero";
 import ProductCard from "@/components/ProductCard";
 import Reveal, { RevealGroup } from "@/components/Reveal";
 import { RibbonDivider } from "@/components/Decor";
+import StatsBand from "@/components/StatsBand";
 import {
   CATEGORIES, OCCASIONS, PRICE_BANDS, RECIPIENTS, SORTS,
   priceBandOf, products as seed, type Product
@@ -278,6 +279,8 @@ export default function ShopPage() {
           )}
         </div>
       </section>
+
+      <StatsBand tone="cream" />
 
       <RibbonDivider />
 

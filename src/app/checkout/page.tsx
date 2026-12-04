@@ -137,7 +137,7 @@ export default function CheckoutPage() {
         <section className="order-done">
           <Gift size={34} />
           <span className="eyebrow">ORDER RECEIVED</span>
-          <h1>Thank you for choosing <i>Gift Affair.</i></h1>
+          <h1>Thank you for choosing <i>Gift Affairs.</i></h1>
           <p>
             Your order reference is <strong>{orderNumber}</strong>. A confirmation is on its way to{" "}
             <strong>{address.email}</strong>, and we&apos;ll message you the tracking link as soon as it ships.

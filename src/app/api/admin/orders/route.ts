@@ -27,7 +27,7 @@ export async function PATCH(request: NextRequest) {
     }
     return tx.order.update({ where: { id: body.id }, data: { status: body.status, ...(typeof body.trackingNumber === "string" ? { trackingNumber: body.trackingNumber } : {}), ...(typeof body.trackingUrl === "string" ? { trackingUrl: body.trackingUrl } : {}), ...(typeof body.courierName === "string" ? { courierName: body.courierName } : {}) }, include: { items: true } });
   });
-  const mail = await sendBrevoEmail({ to: order.email, name: order.customerName, subject: `Your Gift Affair order ${order.orderNumber} update`, htmlContent: orderEmailHtml(order) });
+  const mail = await sendBrevoEmail({ to: order.email, name: order.customerName, subject: `Your Gift Affairs order ${order.orderNumber} update`, htmlContent: orderEmailHtml(order) });
   await prisma.emailEvent.create({ data: { recipient: order.email, template: "order_status_update", status: mail.sent ? "SENT" : "SKIPPED", error: mail.sent ? null : mail.reason } }).catch(() => undefined);
   return NextResponse.json({ order, email: mail.sent ? "sent" : mail.reason });
 }

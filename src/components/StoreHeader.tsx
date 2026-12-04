@@ -21,7 +21,7 @@ export default function StoreHeader() {
       <nav className={`nav-left ${open ? "nav-open" : ""}`}>
         <Link href="/shop">SHOP ALL</Link><Link href="/occasions">BY OCCASION</Link><Link href="/corporate">CORPORATE</Link><Link href="/about">ABOUT</Link>
       </nav>
-      <Link href="/" className="wordmark">GIFT AFFAIR<span>UNWRAP THE EXTRAORDINARY</span></Link>
+      <Link href="/" className="wordmark">GIFT AFFAIRS<span>BEAUTIFUL AFFAIRS OF GIFTS AND FEELINGS</span></Link>
       <div className="nav-right"><Link className="icon-button" href="/shop" aria-label="Search products"><Search/></Link><Link className="cart-button" href="/cart"><ShoppingBag size={18}/><span>BAG ({count})</span></Link></div>
     </header>
   </>;

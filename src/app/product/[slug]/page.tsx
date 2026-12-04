@@ -9,12 +9,21 @@ import ProductGallery from "@/components/ProductGallery";
 import ProductCard from "@/components/ProductCard";
 import Accordion from "@/components/Accordion";
 import Reveal, { RevealGroup } from "@/components/Reveal";
+import ReviewsSection from "@/components/ReviewsSection";
+import StatsBand from "@/components/StatsBand";
+import { reviewsForProduct } from "@/data/reviews";
 import { RibbonDivider } from "@/components/Decor";
 import { formatPrice, imageUrl, products, relatedTo, type Product } from "@/data/products";
 import { BRAND, FREE_SHIPPING_ABOVE } from "@/lib/site";
 import { getPrisma } from "@/lib/prisma";
 
-export const dynamic = "force-dynamic";
+/* Cached for a minute so navigation is instant; the database (when wired)
+   is still picked up within 60s, and revalidation happens in the background. */
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  return products.map(p => ({ slug: p.slug }));
+}
 
 async function resolve(slug: string): Promise<Product | undefined> {
   const prisma = getPrisma();
@@ -78,6 +87,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
 
   const related = relatedTo(product, products, 4);
+  const productReviews = reviewsForProduct(product.slug);
   const inStock = product.stock !== 0;
 
   const jsonLd = {
@@ -185,6 +195,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           />
         </div>
       </section>
+
+      {productReviews.length > 0 && (
+        <ReviewsSection
+          reviews={productReviews}
+          heading={`What people said about ${product.name}`}
+          sub="From buyers who sent this exact gift"
+          compact
+        />
+      )}
+
+      <StatsBand tone="cream" />
 
       <RibbonDivider />
 
