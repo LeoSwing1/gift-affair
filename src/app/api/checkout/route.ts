@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
         const product = bySlug.get(line.slug)!;
         if (product.stock < line.quantity) throw new Error(`OUT_OF_STOCK:${product.name}`);
         subtotalPaise += product.pricePaise * line.quantity;
-        return { productId: product.id, productName: product.name, unitPricePaise: product.pricePaise, quantity: line.quantity, giftWrap: line.giftWrap, giftNote: line.note || null };
+        return { productId: product.id, productName: product.name,
+        productSlug: product.slug, unitPricePaise: product.pricePaise, quantity: line.quantity, giftWrap: line.giftWrap, giftNote: line.note || null };
       });
       for (const line of cleanLines) {
         const product = bySlug.get(line.slug)!;

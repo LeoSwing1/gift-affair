@@ -39,11 +39,31 @@ Each one reads from `.env` and is inert until its key is set. See
 | Integration | Where it lives | Status without a key |
 |---|---|---|
 | Postgres via Prisma | `src/lib/prisma.ts` | Bundled catalogue is served instead |
-| Razorpay | `src/app/api/checkout/route.ts` | Orders recorded as payment pending |
-| Brevo email | `src/lib/brevo.ts` | Mail is skipped, order still saved |
+| **Razorpay** | `src/lib/integrations/razorpay.ts` + `/api/payment/*` | Orders recorded as payment pending |
+| **Brevo email** | `src/lib/brevo.ts` | Mail is skipped, order still saved |
+| **WhatsApp Business API** | `src/lib/integrations/whatsapp.ts` | Deep links still work; templates are skipped |
+| **Shiprocket** | `src/lib/integrations/shiprocket.ts` | Falls back to the static pincode list |
 | GA4 / Meta Pixel / GTM | `src/lib/analytics.ts`, `src/app/layout.tsx` | Events are no-ops |
-| WhatsApp | `src/lib/site.ts` | Deep links work already; API is for automation |
-| Shiprocket | `checkPincode()` in `src/lib/site.ts` | Demo serviceability list |
+
+Payment is a three-step flow, all server-verified:
+`/api/payment/create` mints a Razorpay order from the server-side total →
+Razorpay checkout opens in the browser →
+`/api/payment/verify` checks the HMAC signature before anything is marked paid,
+then fires the confirmation email, the WhatsApp template and the Shiprocket
+shipment. `/api/payment/webhook` is the safety net if the customer closes the tab.
+
+## Two internal pages
+
+| Route | What it does |
+|---|---|
+| `/admin/setup` | Live launch checklist — reads your actual env and config and lists exactly what is still missing. Check here instead of asking. |
+| `/design-system` | The whole design library: colour tokens, gradients, type scale, every component and state, motifs, and motion specs. |
+
+## The only file that needs client input
+
+`src/config/client.ts`. Legal entity name, GSTIN, jurisdiction, domain, real
+proof numbers. Anything still marked `todo(...)` shows up on `/admin/setup`.
+API keys stay in `.env`.
 
 **Analytics events already wired:** `view_item`, `view_item_list`, `select_item`,
 `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`,

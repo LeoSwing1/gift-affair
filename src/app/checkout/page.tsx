@@ -15,6 +15,7 @@ import {
 } from "@/lib/site";
 import { analytics, itemOf } from "@/lib/analytics";
 import { celebrate } from "@/lib/confetti";
+import { payWithRazorpay, razorpayConfigured } from "@/lib/integrations/razorpayCheckout";
 
 type Address = {
   name: string; email: string; phone: string;
@@ -42,6 +43,7 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
   const [notice, setNotice] = useState("");
+  const [paymentPending, setPaymentPending] = useState(false);
 
   const goods = subtotal + wrapTotal;
   const discountResult = coupon ? applyCoupon(coupon, goods) : null;
@@ -118,7 +120,28 @@ export default function CheckoutPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "We couldn't place that order.");
+      /* order is recorded and priced server-side; now take the money */
+      const paid = await payWithRazorpay({
+        orderNumber: data.orderNumber,
+        name: address.name,
+        email: address.email,
+        phone: address.phone
+      });
+
+      if (paid.status === "dismissed") {
+        setNotice(`Payment was cancelled. Your order ${data.orderNumber} is saved — we've emailed you a payment link.`);
+        setPaymentPending(true);
+        setOrderNumber(data.orderNumber);
+        cart.clear();
+        return;
+      }
+      if (paid.status === "failed") {
+        setNotice(paid.message ?? "That payment could not be verified. Please try again.");
+        return;
+      }
+
       analytics.purchase(data.orderNumber, total, shipping, items);
+      setPaymentPending(paid.status === "pending");
       setOrderNumber(data.orderNumber);
       cart.clear();
       celebrate();
@@ -142,6 +165,11 @@ export default function CheckoutPage() {
             Your order reference is <strong>{orderNumber}</strong>. A confirmation is on its way to{" "}
             <strong>{address.email}</strong>, and we&apos;ll message you the tracking link as soon as it ships.
           </p>
+          {paymentPending && (
+            <p className="order-done__pending">
+              Payment is still outstanding on this order — we&apos;ll send a secure payment link to your email shortly.
+            </p>
+          )}
           <div className="order-done__actions">
             <Link href="/track" className="button button-dark">TRACK THIS ORDER</Link>
             <Link href="/shop" className="button button-light">CONTINUE SHOPPING</Link>
@@ -340,15 +368,16 @@ export default function CheckoutPage() {
               <div className="notice">
                 <Lock size={14} />
                 <span>
-                  Razorpay is wired into this checkout but not yet activated — add <code>RAZORPAY_KEY_ID</code> and{" "}
-                  <code>RAZORPAY_KEY_SECRET</code> to go live. Until then your order is recorded as <strong>payment pending</strong> and we&apos;ll send a payment link.
+                  {razorpayConfigured()
+                    ? <>Payments are secured by Razorpay. You&apos;ll complete payment in a secure window on the next step; we never see your card or UPI details.</>
+                    : <>Razorpay is wired into this checkout but not yet activated — add <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> to go live. Until then your order is recorded as <strong>payment pending</strong> and we&apos;ll send a payment link.</>}
                 </span>
               </div>
 
               {notice && <p className="field-error block-error">{notice}</p>}
 
               <button className="button button-dark checkout-place" onClick={placeOrder} disabled={busy}>
-                {busy ? "PLACING YOUR ORDER…" : `PLACE ORDER — ${formatPrice(total)}`}
+                {busy ? "PLACING YOUR ORDER…" : razorpayConfigured() ? `PAY ${formatPrice(total)} SECURELY` : `PLACE ORDER — ${formatPrice(total)}`}
               </button>
               <p className="small-print">
                 By placing this order you agree to our <Link href="/policies/terms">terms</Link> and{" "}

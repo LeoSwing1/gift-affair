@@ -68,6 +68,7 @@ model Order {
   paymentStatus         String      @default("UNPAID")
   razorpayOrderId       String?     @unique
   razorpayPaymentId     String?
+  razorpayOrderId       String?
   courierName           String?
   trackingNumber        String?
   trackingUrl            String?
@@ -81,6 +82,7 @@ model OrderItem {
   orderId        String
   productId      String
   productName    String
+  productSlug    String?
   unitPricePaise Int
   quantity       Int
   giftWrap       Boolean @default(false)
@@ -98,4 +100,16 @@ model EmailEvent {
   error     String?  @db.Text
   createdAt DateTime @default(now())
   @@index([recipient, createdAt])
+}
+
+model Notice {
+  id        String   @id @default(cuid())
+  text      String
+  href      String?
+  tone      String?
+  active    Boolean  @default(true)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([active, position])
 }

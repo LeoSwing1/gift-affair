@@ -10,7 +10,7 @@ import Reveal, { RevealGroup } from "@/components/Reveal";
 import { RibbonDivider } from "@/components/Decor";
 import StatsBand from "@/components/StatsBand";
 import {
-  CATEGORIES, OCCASIONS, PRICE_BANDS, RECIPIENTS, SORTS,
+  CATEGORIES, OCCASIONS, PRICE_BANDS, RECIPIENTS, SORTS, VIBES,
   priceBandOf, products as seed, type Product
 } from "@/data/products";
 import { analytics, itemOf } from "@/lib/analytics";
@@ -21,12 +21,13 @@ type Filters = {
   recipients: string[];
   categories: string[];
   bands: string[];
+  vibes: string[];
   personalisable: boolean;
   inStock: boolean;
 };
 
 const EMPTY: Filters = {
-  occasions: [], recipients: [], categories: [], bands: [],
+  occasions: [], recipients: [], categories: [], bands: [], vibes: [],
   personalisable: false, inStock: false
 };
 
@@ -65,6 +66,7 @@ export default function ShopPage() {
       recipients: list("for"),
       categories: list("category"),
       bands: list("price"),
+      vibes: list("vibe"),
       personalisable: sp.get("personalise") === "1",
       inStock: sp.get("stock") === "1"
     });
@@ -80,6 +82,7 @@ export default function ShopPage() {
     if (filters.recipients.length) sp.set("for", filters.recipients.join(","));
     if (filters.categories.length) sp.set("category", filters.categories.join(","));
     if (filters.bands.length) sp.set("price", filters.bands.join(","));
+    if (filters.vibes.length) sp.set("vibe", filters.vibes.join(","));
     if (filters.personalisable) sp.set("personalise", "1");
     if (filters.inStock) sp.set("stock", "1");
     if (query) sp.set("q", query);
@@ -110,10 +113,11 @@ export default function ShopPage() {
       if (filters.recipients.length && !filters.recipients.some(r => p.recipients?.includes(r))) return false;
       if (filters.categories.length && !filters.categories.includes(p.category)) return false;
       if (filters.bands.length && !filters.bands.includes(priceBandOf(p.price))) return false;
+      if (filters.vibes.length && !filters.vibes.some(v => p.vibes?.includes(v))) return false;
       if (filters.personalisable && !p.customizable) return false;
       if (filters.inStock && p.stock === 0) return false;
       if (q) {
-        const hay = `${p.name} ${p.category} ${p.description} ${(p.occasions ?? []).join(" ")} ${(p.recipients ?? []).join(" ")} ${(p.tags ?? []).join(" ")}`.toLowerCase();
+        const hay = `${p.name} ${p.category} ${p.description} ${(p.occasions ?? []).join(" ")} ${(p.recipients ?? []).join(" ")} ${(p.vibes ?? []).join(" ")} ${(p.tags ?? []).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -147,6 +151,7 @@ export default function ShopPage() {
     ...filters.occasions.map(v => ({ group: "occasions" as const, v })),
     ...filters.recipients.map(v => ({ group: "recipients" as const, v })),
     ...filters.categories.map(v => ({ group: "categories" as const, v })),
+    ...filters.vibes.map(v => ({ group: "vibes" as const, v })),
     ...filters.bands.map(v => ({ group: "bands" as const, v, label: PRICE_BANDS.find(b => b.id === v)?.label }))
   ];
   const activeCount = activeChips.length + (filters.personalisable ? 1 : 0) + (filters.inStock ? 1 : 0);
@@ -166,6 +171,11 @@ export default function ShopPage() {
       <FilterGroup title="GIFT TYPE">
         {CATEGORIES.map(c => (
           <Check_ key={c} on={filters.categories.includes(c)} onClick={() => toggle("categories", c)}>{c}</Check_>
+        ))}
+      </FilterGroup>
+      <FilterGroup title="GIFTS BY VIBE">
+        {VIBES.map(v => (
+          <Check_ key={v} on={filters.vibes.includes(v)} onClick={() => toggle("vibes", v)}>{v}</Check_>
         ))}
       </FilterGroup>
       <FilterGroup title="PRICE">

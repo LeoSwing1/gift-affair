@@ -150,3 +150,57 @@ export const REVIEW_SUMMARY = {
   headline: "Rated for the surprise, not just the parcel",
   sub: "What people say after the box is opened"
 };
+
+/* ───────────────── search taxonomy ─────────────────
+   Drives the mega search panel. Each entry is a label plus the shop
+   filter it opens, so nothing here can drift from /shop. */
+
+export const SEARCH_RECIPIENTS = [
+  { label: "For Him", href: "/shop?for=For+Him" },
+  { label: "For Her", href: "/shop?for=For+Her" },
+  { label: "For Wife", href: "/shop?for=For+Wife" },
+  { label: "For Husband", href: "/shop?for=For+Husband" },
+  { label: "For Mom", href: "/shop?for=For+Mom" },
+  { label: "For Dad", href: "/shop?for=For+Dad" },
+  { label: "For Family", href: "/shop?for=For+Family" },
+  { label: "For Kids", href: "/shop?for=For+Kids" },
+  { label: "For Friends", href: "/shop?for=For+Friends" },
+  { label: "For Colleagues", href: "/shop?for=For+Colleagues" }
+];
+
+export const SEARCH_OCCASIONS = [
+  { label: "Festive", href: "/shop?occasion=Festivals" },
+  { label: "Birthdays", href: "/shop?occasion=Birthday" },
+  { label: "Anniversary", href: "/shop?occasion=Anniversary" },
+  { label: "Housewarming", href: "/shop?occasion=Housewarming" },
+  { label: "Return gifts", href: "/shop?occasion=Thank+You" },
+  { label: "Desi gifts", href: "/shop?q=traditional" },
+  { label: "Wedding", href: "/shop?occasion=Wedding" },
+  { label: "Corporate", href: "/shop?occasion=Corporate" }
+];
+
+export const SEARCH_PRICES = [
+  { label: "Under ₹500", href: "/shop?price=under-500&sort=low" },
+  { label: "Under ₹1,000", href: "/shop?price=under-500,under-1000&sort=low" },
+  { label: "Under ₹2,000", href: "/shop?price=under-500,under-1000,under-2000&sort=low" },
+  { label: "Above ₹2,000", href: "/shop?price=above-2000" }
+];
+
+export const SEARCH_VIBES = [
+  { label: "Cosy & calm", href: "/shop?vibe=Cosy+%26+calm" },
+  { label: "Luxe", href: "/shop?vibe=Luxe" },
+  { label: "Playful", href: "/shop?vibe=Playful" },
+  { label: "Traditional", href: "/shop?vibe=Traditional" },
+  { label: "Sweet tooth", href: "/shop?vibe=Sweet+tooth" },
+  { label: "Self-care", href: "/shop?vibe=Self-care" },
+  { label: "Keepsake", href: "/shop?vibe=Keepsake" },
+  { label: "Everyday joy", href: "/shop?vibe=Everyday+joy" }
+];
+
+/** Shown in the rotating bar until an admin sets their own. */
+export const DEFAULT_NOTICES = [
+  { id: "d1", text: "Free delivery on orders over ₹1,500", href: "/shop" },
+  { id: "d2", text: "Complimentary gift note with every order", href: null },
+  { id: "d3", text: "Corporate gifting from 25 pieces — quote in 24 hours", href: "/corporate" },
+  { id: "d4", text: "The price never appears in the parcel", href: "/policies/shipping" }
+];

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { BRAND, waLink } from "@/lib/site";
 import { analytics } from "@/lib/analytics";
-import { RibbonDivider } from "@/components/Decor";
+import { RibbonDivider, Scallop, ConfettiField, Bow } from "@/components/Decor";
 
 export default function SiteFooter() {
   const [email, setEmail] = useState("");
@@ -60,40 +60,61 @@ export default function SiteFooter() {
         </form>
       </section>
 
-      <footer className="footer">
+      <footer className="footer footer--painted">
+        <Scallop tone="ink" />
+        <span className="footer-wash footer-wash--a" aria-hidden="true" />
+        <span className="footer-wash footer-wash--b" aria-hidden="true" />
+        <span className="footer-wash footer-wash--c" aria-hidden="true" />
+        <ConfettiField density={12} />
+
         <div className="footer-top">
           <div className="footer-brand">
-            <Link href="/" className="wordmark">{BRAND.name.toUpperCase()}<span>{BRAND.tagline}</span></Link>
+            {/* same as the header mark: a real reload, so the ribbon opens again */}
+            <a href="/" data-full-reload className="footer-logo" aria-label={`${BRAND.name} home`}>
+              <img src="/logo-round.png" alt="" aria-hidden="true" width={66} height={66} />
+              <span>{BRAND.name.toUpperCase()}<small>{BRAND.tagline}</small></span>
+            </a>
             <p>For all the people, all the moments<br />and all the feelings in between.</p>
-            <p className="footer-contact">
-              <a href={`tel:+${BRAND.phoneRaw}`} onClick={() => analytics.call("footer")}>{BRAND.phone}</a><br />
-              <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a><br />
-              <span>{BRAND.city} · {BRAND.hours}</span>
-            </p>
+            <span className="footer-bow" aria-hidden="true"><Bow size={92} /></span>
           </div>
+
           <div>
             <h4>EXPLORE</h4>
             <Link href="/shop">Shop all</Link>
             <Link href="/occasions">By occasion</Link>
+            <Link href="/shop?vibe=Luxe">Gifts by vibe</Link>
             <Link href="/corporate">Corporate gifting</Link>
             <Link href="/about">About us</Link>
           </div>
+
           <div>
-            <h4>HERE TO HELP</h4>
-            <Link href="/contact">Contact us</Link>
+            <h4>GET IN TOUCH</h4>
+            <a href={waLink(`Hi ${BRAND.name}, I have a question.`)} target="_blank" rel="noopener"
+               onClick={() => analytics.whatsapp("footer")}>WhatsApp us</a>
+            <a href={`tel:+${BRAND.phoneRaw}`} onClick={() => analytics.call("footer")}>{BRAND.phone}</a>
+            <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>
+            <Link href="/contact">Send a message</Link>
+            <span className="footer-muted">{BRAND.city}<br />{BRAND.hours}</span>
+          </div>
+
+          <div>
+            <h4>HELP</h4>
             <Link href="/track">Track your order</Link>
             <Link href="/faq">FAQs</Link>
             <Link href="/policies/shipping">Shipping &amp; delivery</Link>
             <Link href="/policies/refund">Returns &amp; refunds</Link>
+            <Link href="/policies/terms">Terms</Link>
+            <Link href="/policies/privacy">Privacy</Link>
           </div>
+
           <div>
             <h4>FOLLOW THE FEELING</h4>
             <a href={BRAND.instagram} target="_blank" rel="noopener">Instagram ↗</a>
             <a href={BRAND.pinterest} target="_blank" rel="noopener">Pinterest ↗</a>
-            <a href={waLink(`Hi ${BRAND.name}, I have a question.`)} target="_blank" rel="noopener"
-               onClick={() => analytics.whatsapp("footer")}>WhatsApp ↗</a>
+            <span className="footer-muted">Tag us and we&apos;ll reshare the good ones.</span>
           </div>
         </div>
+
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} {BRAND.name.toUpperCase()}. MADE WITH FEELING.</span>
           <span>INDIA · ENGLISH · INR ₹</span>

@@ -49,6 +49,7 @@ async function resolve(slug: string): Promise<Product | undefined> {
         occasions: demo?.occasions ?? [],
         recipients: demo?.recipients ?? [],
         tags: demo?.tags ?? [],
+        vibes: demo?.vibes ?? [],
         badge: demo?.badge,
         customizable: demo?.customizable ?? false,
         personalisation: demo?.personalisation ?? ["message"],
