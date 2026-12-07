@@ -76,6 +76,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setReady(true);
   }, []);
 
+  /** Keep the cart in sync across tabs/windows. One tab's localStorage write
+     fires a `storage` event in every other tab, which reloads cart state. */
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return;
+      try {
+        const parsed = e.newValue ? JSON.parse(e.newValue) : null;
+        if (!parsed) return;
+        if (Array.isArray(parsed.lines)) setLines(parsed.lines.map(normalise));
+        if (typeof parsed.coupon === "string") setCoupon(parsed.coupon);
+        if (typeof parsed.giftMessage === "string") setGiftMessage(parsed.giftMessage);
+        if (typeof parsed.hidePrice === "boolean") setHidePrice(parsed.hidePrice);
+      } catch {
+        /* ignore malformed synced cart data */
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   useEffect(() => {
     if (!ready) return;
     try {

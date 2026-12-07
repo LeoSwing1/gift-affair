@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { CartProvider } from "@/context/CartContext";
 import RouteTransition from "@/components/RouteTransition";
 import Interactive from "@/components/Interactive";
@@ -22,12 +23,15 @@ import CartToast from "@/components/CartToast";
  */
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [introDone, setIntroDone] = useState(false);
+  const pathname = usePathname();
+  /* the admin is a work tool — no sparkles, no grain, no gift-box intro */
+  const storefront = !pathname.startsWith("/admin");
 
   return (
     <CartProvider>
-      {!introDone && <RibbonIntro onFinish={() => setIntroDone(true)} />}
-      <span className="grain" aria-hidden="true" />
-      <AmbientParticles />
+      {storefront && !introDone && <RibbonIntro onFinish={() => setIntroDone(true)} />}
+      {storefront && <span className="grain" aria-hidden="true" />}
+      {storefront && <AmbientParticles />}
       <ScrollAnimator />
       <CartToast />
       <SmoothScroll />

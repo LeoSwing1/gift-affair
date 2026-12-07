@@ -68,7 +68,6 @@ model Order {
   paymentStatus         String      @default("UNPAID")
   razorpayOrderId       String?     @unique
   razorpayPaymentId     String?
-  razorpayOrderId       String?
   courierName           String?
   trackingNumber        String?
   trackingUrl            String?
