@@ -2,7 +2,10 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const targets = '[data-reveal], [data-stagger] > *, [data-anim], main .section-heading, main .product-card, main .occasion-card, main .step-card, main .value-card, main .faq-item, main .review-card';
+/* Admin panels are in; admin tables are not. Figures you are scanning
+   should be on screen the moment you scroll to them, not fade in under
+   your eyes. */
+const targets = '[data-reveal], [data-stagger] > *, [data-anim], main .section-heading, main .product-card, main .occasion-card, main .step-card, main .value-card, main .faq-item, main .review-card, .admin-content > .admin-module, .admin-content > .admin-top, .admin-stats, .setup-block';
 export default function ScrollAnimator() {
   const pathname = usePathname();
   useEffect(() => {
@@ -16,7 +19,7 @@ export default function ScrollAnimator() {
     }, {threshold: 0.01});
     const scan = () => {
       document.querySelectorAll(targets).forEach(el => {
-        if (seen.has(el) || el.closest('.admin-unified, .reveal, .reveal-group, .drawer, .site-header, .footer, [data-no-anim]')) return;
+        if (seen.has(el) || el.closest('.admin-table, .admin-table-wrap, .admin-side, .unified-side, .reveal, .reveal-group, .drawer, .site-header, .footer, [data-no-anim]')) return;
         seen.add(el);
         io.observe(el);
       });
