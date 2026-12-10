@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
@@ -12,7 +12,8 @@
     "lint": "next lint",
     "db:setup": "node scripts/db-setup.cjs --apply",
     "db:check": "node scripts/db-setup.cjs",
-    "db:seed:demo": "tsx prisma/seed.ts --publish"
+    "db:seed:demo": "tsx prisma/seed.ts --publish",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
