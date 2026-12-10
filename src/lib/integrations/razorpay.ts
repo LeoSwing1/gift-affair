@@ -98,3 +98,13 @@ function timingSafeEqual(a: string, b: string) {
   if (left.length !== right.length) return false;
   return crypto.timingSafeEqual(left, right);
 }
+
+export async function capturedPayment(id: string, orderId: string, amount: number): Promise<boolean> {
+  if (!razorpayReady() || typeof id !== "string" || !/^pay_[a-zA-Z0-9]+$/.test(id)) return false;
+  try {
+    const r = await fetch(`https://api.razorpay.com/v1/payments/${id}`, {headers:{authorization:auth()},cache:"no-store"});
+    if (!r.ok) return false;
+    const p = await r.json();
+    return p.status === "captured" && p.order_id === orderId && p.amount === amount && p.currency === "INR";
+  } catch { return false; }
+}

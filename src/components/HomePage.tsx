@@ -1,5 +1,11 @@
 "use client";
 
+import LiveHomepageBlocks from "@/components/LiveHomepageBlocks";
+import CommerceCampaign from "@/components/CommerceCampaign";
+import { rankGifts } from "@/lib/gift-ranking";
+import { SeasonalParticles } from "@/components/SeasonalDecor";
+import { themes } from "@/lib/themes";
+import { publicFeed, usePublicFeed } from "@/lib/public-feed";
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Gift, Menu, Search, ShoppingBag, Sparkles, X } from "lucide-react";
 import Link from "next/link";
@@ -8,12 +14,9 @@ import SiteFooter from "@/components/SiteFooter";
 import ProductCard from "@/components/ProductCard";
 import { RibbonDivider, RibbonArc, ConfettiField, OrbitStars } from "@/components/Decor";
 import StatsBand from "@/components/StatsBand";
-import ParticleField from "@/components/ParticleField";
 import ReviewsSection from "@/components/ReviewsSection";
 import { products as catalogue, formatPrice, imageUrl } from "@/data/products";
 import { useCart } from "@/context/CartContext";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const occasions = [
   { title: "Birthday", slug: "birthday", sub: "Make their day", image: "photo-1513201099705-a9746e1e201f", tone: "pink" },
@@ -29,58 +32,33 @@ function photo(id: string, width = 900) {
 export default function HomePage() {
   const { count: cart, add } = useCart();
   // the brand loader now covers the entry moment, site-wide
-  const introDone = true;
+
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [featured, setFeatured] = useState(catalogue);
+  const theme = usePublicFeed<{active:string}>("/api/theme");
+  const season = theme?.active ?? "";
+  const [budget,setBudget]=useState(100000);
+  const [occasion,setOccasion]=useState("");
+
+  const [featured, setFeatured] = useState<typeof catalogue>([]);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterConsent, setNewsletterConsent] = useState(false);
   const [newsletterBusy, setNewsletterBusy] = useState(false);
   useEffect(() => {
-    // the bundled catalogue is the fallback — never blank the grid when the API is down
-    fetch("/api/catalog")
-      .then(r => r.json())
+    /* Live catalogue first; the bundled demo products stand in only during
+       development, so a fresh checkout has something to show before any
+       migration has run. Production shows an empty shelf rather than
+       placeholder stock. */
+    publicFeed<{source:string;products:typeof catalogue}>("/api/catalog", 5000)
       .then(data => {
         if (data.source === "database" && Array.isArray(data.products) && data.products.length) {
           setFeatured(data.products);
+        } else if (process.env.NODE_ENV !== "production") {
+          setFeatured(catalogue);
         }
       })
-      .catch(() => { /* keep the bundled catalogue */ });
+      .catch(() => { setFeatured(process.env.NODE_ENV !== "production" ? catalogue : []); });
   }, []);
-
-  useEffect(() => {
-    if (introDone) document.body.classList.add("intro-complete");
-    return () => document.body.classList.remove("intro-complete");
-  }, [introDone]);
-
-  useEffect(() => {
-    if (!introDone) return;
-    const reveal = () => document.querySelectorAll<HTMLElement>("[data-reveal],[data-stagger]>*,.hero-content>*")
-      .forEach(el => { el.style.opacity = "1"; el.style.transform = "none"; });
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { reveal(); return; }
-    gsap.registerPlugin(ScrollTrigger);
-    const safety = window.setTimeout(reveal, 5000);
-    const ctx = gsap.context(() => {
-      gsap.to(".hero-content > *", { y: 0, opacity: 1, duration: 0.85, ease: "power3.out", stagger: 0.09, delay: 0.12 });
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach(el => {
-        gsap.to(el, { y: 0, opacity: 1, duration: 0.85, ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true } });
-      });
-      gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach(group => {
-        gsap.to(group.children, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.085,
-          scrollTrigger: { trigger: group, start: "top 86%", once: true } });
-      });
-      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach(el => {
-        gsap.fromTo(el, { yPercent: -6 }, { yPercent: 8, ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 } });
-      });
-      gsap.utils.toArray<HTMLElement>(".rule-draw").forEach(el => {
-        gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power2.inOut", transformOrigin: "0% 50%",
-          scrollTrigger: { trigger: el, start: "top 92%", once: true } });
-      });
-    });
-    return () => { window.clearTimeout(safety); ctx.revert(); };
-  }, [introDone]);
 
   return (
     <main>
@@ -89,19 +67,21 @@ export default function HomePage() {
 
         <section className="hero">
           <div className="hero-image" data-parallax />
+          <SeasonalParticles />
           <div className="aura aura-hero" aria-hidden="true"><i/><i/><i/></div>
           <OrbitStars count={5} />
           <span className="ring ring-hero ring-dash" aria-hidden="true" />
           <span className="ring ring-hero-sm" aria-hidden="true" />
           <div className="hero-content">
             <span className="eyebrow">THE ART OF GIVING, REIMAGINED</span>
-            <h2>Make the moment<br/><i>mean more.</i></h2>
+            <h2 className="seasonal-default-headline">Make the moment<br/><i>mean more.</i></h2>{themes.filter(t=>t.id!=="signature").map(t=><h2 key={t.id} className="seasonal-headline" data-season={t.id}>{t.headline}</h2>)}
             <p>Thoughtful little things. Unforgettable big feelings.<br/>Find a gift that says it all, beautifully.</p>
-            <a href="/shop" className="button button-dark">DISCOVER THE COLLECTION <ArrowUpRight size={16}/></a>
+            <Link href="/shop" className="button button-dark">DISCOVER THE COLLECTION <ArrowUpRight size={16}/></Link>
           </div>
           <div className="hero-note"><Sparkles size={15}/> MADE TO MAKE SOMEONE&apos;S DAY</div>
         </section>
 
+        <CommerceCampaign /><LiveHomepageBlocks />
         <section className="ticker"><div>GIVE A LITTLE JOY <b>✳</b> MAKE IT PERSONAL <b>✳</b> CELEBRATE THE EVERYDAY <b>✳</b> GIVE A LITTLE JOY <b>✳</b> MAKE IT PERSONAL <b>✳</b></div></section>
 
         <section id="occasions" className="section occasions-section">
@@ -115,7 +95,7 @@ export default function HomePage() {
           <span className="blob blob-shop" aria-hidden="true" /><ConfettiField density={10} />
           <div className="section-heading" data-reveal><div><span className="eyebrow">THE ONES EVERYONE LOVES</span><h2>Little boxes of <i>happiness.</i></h2></div><Link href="/shop" className="text-link">SHOP ALL GIFTS <ArrowUpRight size={15}/></Link></div>
           <span className="rule-draw" aria-hidden="true" />
-          <div className="product-grid" data-stagger>{featured.slice(0,4).map((p) => <ProductCard key={p.slug} product={p} listName="Home" />)}</div>
+          <div style={{display:"flex",gap:12,flexWrap:"wrap",marginBottom:20}}><label>Occasion <select value={occasion} onChange={e=>setOccasion(e.target.value)}><option value="">Seasonal picks</option>{["birthday","wedding","christmas","diwali","holi","valentine","thank-you"].map(o=><option key={o}>{o}</option>)}</select></label><label>Budget <select value={budget} onChange={e=>setBudget(Number(e.target.value))}>{[500,1000,2000,5000,100000].map(b=><option key={b} value={b}>{b===100000?"Any budget":`₹${b}`}</option>)}</select></label></div><div className="product-grid">{rankGifts(featured.map(p=>({...p,stock:Number((p as any).stock??0)})),occasion||season,budget).slice(0,4).map((p) => <ProductCard key={p.slug} product={p} listName="Home" />)}</div>
         </section>
 
         <RibbonDivider />
@@ -135,7 +115,7 @@ export default function HomePage() {
 
         <RibbonDivider tone="pink" />
 
-        <section className="quote-section is-live"><ParticleField /><span className="ring ring-quote ring-dash" aria-hidden="true" /><span className="ring ring-quote-sm" aria-hidden="true" /><span className="orbit-dot orbit-dot--a" aria-hidden="true" /><span className="orbit-dot orbit-dot--b" aria-hidden="true" /><span className="orbit-dot orbit-dot--c" aria-hidden="true" /><span className="quote-mark" data-reveal>“</span><p>The best gifts aren&apos;t just opened.<br/><i>They&apos;re remembered.</i></p><span className="eyebrow">GIFT AFFAIRS PROMISE</span></section>
+        <section className="quote-section is-live"><span className="ring ring-quote ring-dash" aria-hidden="true" /><span className="ring ring-quote-sm" aria-hidden="true" /><span className="orbit-dot orbit-dot--a" aria-hidden="true" /><span className="orbit-dot orbit-dot--b" aria-hidden="true" /><span className="orbit-dot orbit-dot--c" aria-hidden="true" /><span className="quote-mark" data-reveal>“</span><p>The best gifts aren&apos;t just opened.<br/><i>They&apos;re remembered.</i></p><span className="eyebrow">GIFT AFFAIRS PROMISE</span></section>
 
         <ReviewsSection />
 

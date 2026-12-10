@@ -9,7 +9,10 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:setup": "node scripts/db-setup.cjs --apply",
+    "db:check": "node scripts/db-setup.cjs",
+    "db:seed:demo": "tsx prisma/seed.ts --publish"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

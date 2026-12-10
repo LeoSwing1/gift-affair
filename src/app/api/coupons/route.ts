@@ -10,13 +10,12 @@ const TYPES = ["percent", "flat", "shipping"];
 /** Public: the codes that are live right now. Falls back to the bundled set. */
 export async function GET() {
   const prisma = getPrisma();
-  if (!prisma) return NextResponse.json({ source: "defaults", coupons: COUPONS });
+  if (!prisma) return NextResponse.json({ source: "defaults", coupons: process.env.NODE_ENV === "production" ? [] : COUPONS });
   try {
     const rows: Row[] = await prisma.coupon.findMany({
       where: { active: true },
       orderBy: { position: "asc" }
     });
-    if (!rows.length) return NextResponse.json({ source: "defaults", coupons: COUPONS });
     return NextResponse.json({
       source: "database",
       coupons: rows.map(r => ({
@@ -24,7 +23,7 @@ export async function GET() {
       }))
     });
   } catch {
-    return NextResponse.json({ source: "defaults", coupons: COUPONS });
+    return NextResponse.json({ source: "defaults", coupons: process.env.NODE_ENV === "production" ? [] : COUPONS });
   }
 }
 
@@ -60,8 +59,10 @@ export async function POST(request: NextRequest) {
     return true;
   });
 
-  await prisma.coupon.deleteMany({});
-  if (clean.length) await prisma.coupon.createMany({ data: clean });
+  await prisma.$transaction(async (tx: any) => {
+    await tx.coupon.deleteMany({});
+    if (clean.length) await tx.coupon.createMany({ data: clean });
+  });
 
   return NextResponse.json({ ok: true, count: clean.length });
 }

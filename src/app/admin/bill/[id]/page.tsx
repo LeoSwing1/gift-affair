@@ -1,0 +1,7 @@
+import {redirect,notFound} from 'next/navigation';
+import {isAdmin} from '@/lib/admin-auth';
+import {getPrisma,type Row} from '@/lib/prisma';
+import PrintBill from './print';
+export const dynamic='force-dynamic';
+const money=(n:number)=>`₹${(n/100).toFixed(2)}`;
+export default async function Bill({params}:{params:Promise<{id:string}>}){if(!await isAdmin())redirect('/admin');const db=getPrisma();if(!db)return <p>Database unavailable.</p>;const o=await db.order.findUnique({where:{id:(await params).id},include:{items:true}});if(!o||o.paymentStatus!=='PAID')notFound();return <main className="order-bill" style={{background:'white',color:'black',padding:32}}><PrintBill/><h1>Gift Affairs — Order receipt</h1><p>{o.orderNumber} · {new Date(o.createdAt).toLocaleDateString('en-IN')}</p><p>Customer: {o.customerName}</p><table className="admin-table"><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>{o.items.map((i:Row)=><tr key={i.id}><td>{i.productName}</td><td>{i.quantity}</td><td>{money(i.unitPricePaise)}</td><td>{money(i.quantity*i.unitPricePaise)}</td></tr>)}</tbody></table><p>Subtotal: {money(o.subtotalPaise)}</p><p>Shipping: {money(o.shippingPaise)}</p><p>Gift wrap: {money(o.giftWrapPaise)}</p><p>Discount: {money(o.discountPaise)}</p><h2>Total paid: {money(o.totalPaise)}</h2><p>Order receipt only — not a GST tax invoice. Do not include in gift parcels where prices should be hidden.</p></main>}

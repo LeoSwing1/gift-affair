@@ -2,7 +2,11 @@ import type { MetadataRoute } from "next";
 import { BRAND, OCCASION_PAGES } from "@/lib/site";
 import { products } from "@/data/products";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+import { getPrisma } from "@/lib/prisma";
+export const dynamic = "force-dynamic";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const db = getPrisma();
+  const live: {slug: string; updatedAt?: Date}[] = db ? await db.product.findMany({where:{active:true},select:{slug:true,updatedAt:true}}) : process.env.NODE_ENV === "production" ? [] : products;
   const base = BRAND.domain.replace(/\/$/, "");
   const now = new Date();
 
@@ -34,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.7
     })),
-    ...products.map(p => ({
+    ...live.map(p => ({
       url: `${base}/product/${p.slug}`,
       lastModified: now,
       changeFrequency: "weekly" as const,

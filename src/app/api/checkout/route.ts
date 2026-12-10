@@ -2,13 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPrisma, type Row, type Tx } from "@/lib/prisma";
 import { orderEmailHtml, sendBrevoEmail } from "@/lib/brevo";
 import { applyCoupon, GIFT_WRAPS, shippingFor } from "@/lib/site";
+import { randomBytes } from "node:crypto";
+import { razorpayReady } from "@/lib/integrations/razorpay";
+import { checkServiceability } from "@/lib/integrations/shiprocket";
 import { liveCoupons } from "@/lib/coupons-server";
 
 const DELIVERY_IDS = ["standard", "express", "scheduled"] as const;
 export async function POST(request: NextRequest) {
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ source: "unavailable", error: "Database is not configured yet.", products: [], orders: [] }, { status: 503 });
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_UNPAID_ORDER_INTAKE !== "true") return NextResponse.json({ error: "Online checkout is not open yet. Payment verification must be enabled before accepting live orders." }, { status: 503 });
+  if (process.env.NODE_ENV === "production" && (!razorpayReady() || !process.env.RAZORPAY_WEBHOOK_SECRET || process.env.ENABLE_LIVE_CHECKOUT !== "true")) return NextResponse.json({ error: "Online checkout is not open yet. Payment verification must be enabled before accepting live orders." }, { status: 503 });
   const body = await request.json().catch(() => null);
   const a = body?.address;
   const lines = body?.lines;
@@ -18,6 +21,10 @@ export async function POST(request: NextRequest) {
   const method = DELIVERY_IDS.includes(body.deliveryMethod) ? body.deliveryMethod as typeof DELIVERY_IDS[number] : "standard";
   const cleanLines = lines.map((line: any) => ({ slug: line && typeof line === "object" ? String(line.slug || "") : "", quantity: line && typeof line === "object" ? Number(line.quantity) : 0, giftWrap: Boolean(line && typeof line === "object" && line.giftWrap), wrap: line && typeof line.wrap === "string" ? line.wrap : "none", note: line && typeof line.note === "string" ? line.note.slice(0, 300) : "" }));
   if (cleanLines.some((line: any) => !line.slug || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 20)) return NextResponse.json({ error: "One or more basket quantities are invalid" }, { status: 400 });
+  if (process.env.NODE_ENV === "production") {
+    const delivery = await checkServiceability(a.pincode);
+    if (!delivery?.ok) return NextResponse.json({error:"Delivery could not be confirmed for this pincode"},{status:503});
+  }
   try {
     const created = await prisma.$transaction(async (tx: Tx) => {
       const slugs = [...new Set(cleanLines.map((line: any) => line.slug))];
@@ -57,7 +64,7 @@ export async function POST(request: NextRequest) {
       const shippingCharged = freeShipping ? 0 : shippingPaise;
       const totalPaise = Math.max(0, subtotalPaise + wrapPaise + shippingCharged - discountPaise);
 
-      const orderNumber = `GA-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      const orderNumber = `GA-${Date.now().toString(36).toUpperCase()}-${randomBytes(10).toString("hex").toUpperCase()}`;
       const recipient = body.recipient && typeof body.recipient === "object" ? {
         name: String(body.recipient.name || "").slice(0, 100),
         phone: String(body.recipient.phone || "").slice(0, 15),
@@ -85,6 +92,7 @@ export async function POST(request: NextRequest) {
         deliveryMethod: method.toUpperCase(),
         requestedDeliveryDate: body.requestedDeliveryDate ? new Date(body.requestedDeliveryDate) : null,
         totalPaise,
+        reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
         status: "PENDING",
         paymentStatus: "UNPAID",
         items: { create: orderItems }

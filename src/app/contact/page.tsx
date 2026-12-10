@@ -3,9 +3,8 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import StoreHeader from "@/components/StoreHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PageHero from "@/components/PageHero";
-import EnquiryForm from "@/components/EnquiryForm";
+import WhatsAppEnquiry from "@/components/WhatsAppEnquiry";
 import Reveal from "@/components/Reveal";
-import { RibbonDivider } from "@/components/Decor";
 import { BRAND, waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -55,12 +54,11 @@ export default function ContactPage() {
         </Reveal>
 
         <Reveal className="form-shell" delay={80}>
-          <h2>Send a message</h2>
-          <EnquiryForm kind="contact" />
+          <h2>Let us help you</h2>
+          <WhatsAppEnquiry />
         </Reveal>
       </section>
 
-      <RibbonDivider />
       <SiteFooter />
     </main>
   );

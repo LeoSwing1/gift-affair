@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect, useRef, type CSSProperties } from "react";
 import { Star } from "lucide-react";
 import CountUp from "@/components/CountUp";
 import Reveal from "@/components/Reveal";
@@ -47,13 +47,21 @@ function buildTiles(reviews: Review[]): Tile[] {
 }
 
 function Row({ tiles, reverse, speed }: { tiles: Tile[]; reverse?: boolean; speed: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="rev-row">
+    <div ref={ref} className={`rev-row ${visible ? "is-visible" : ""}`}>
       <div
         className={`rev-track ${reverse ? "is-reverse" : ""}`}
-        style={{ animationDuration: `${speed}s` }}
+        style={{ "--review-speed": `${speed}s` } as CSSProperties}
       >
-        {/* the set is laid out twice, so half a loop is a seamless whole set */}
+        {/* Two identical sets create a seamless loop. */}
         {[0, 1].map(copy => (
           tiles.map((tile, i) => (
             tile.kind === "review" ? (
@@ -74,7 +82,7 @@ function Row({ tiles, reverse, speed }: { tiles: Tile[]; reverse?: boolean; spee
                 <strong>
                   {copy === 0
                     ? <CountUp value={tile.value} decimals={tile.decimals} suffix={tile.suffix} />
-                    : `${tile.value}${tile.suffix ?? ""}`}
+                    : `${tile.value.toFixed(tile.decimals ?? 0)}${tile.suffix ?? ""}`}
                 </strong>
                 <span>{tile.label}</span>
                 <small>{tile.note}</small>
@@ -98,6 +106,7 @@ export default function ReviewsSection({
   sub?: string;
   compact?: boolean;
 }) {
+  const [paused, setPaused] = useState(false);
   const average = useMemo(() => averageRating(), []);
   const breakdown = useMemo(() => ratingBreakdown(), []);
   const tiles = useMemo(() => buildTiles(reviews), [reviews]);
@@ -139,12 +148,12 @@ export default function ReviewsSection({
         </div>
       </Reveal>
 
-      <div className="rev-marquee">
+      <div className={`rev-marquee ${paused ? "is-paused" : ""}`}>
         <Row tiles={rowOne} speed={compact ? 46 : 64} />
         {!compact && rowTwo.length > 0 && <Row tiles={rowTwo} reverse speed={74} />}
       </div>
 
-      <p className="rev-hint">Hover to pause · {reviews.length} reviews in all</p>
+      <p className="rev-hint"><button type="button" className="rev-pause" onClick={() => setPaused(p => !p)}>{paused ? "Resume reviews" : "Pause reviews"}</button> · {reviews.length} reviews in all</p>
     </section>
   );
 }

@@ -1,3 +1,5 @@
+import { isAdmin } from "@/lib/admin-auth";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, Check, X } from "lucide-react";
@@ -22,7 +24,7 @@ function integrations(): Row[] {
     { name: "WhatsApp Business API", ready: has("WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID"),
       detail: "WHATSAPP_TOKEN + WHATSAPP_PHONE_ID. Meta approval takes 3–7 days; templates ga_order_confirmed and ga_order_shipped must be approved." },
     { name: "Shiprocket", ready: has("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD"),
-      detail: "SHIPROCKET_EMAIL + SHIPROCKET_PASSWORD. Enables live serviceability and automatic shipment creation." },
+      detail: "SHIPROCKET_EMAIL + SHIPROCKET_PASSWORD. Enables serviceability checks; shipment creation requires separate verification." },
     { name: "GA4", ready: has("NEXT_PUBLIC_GA4_ID"),
       detail: "NEXT_PUBLIC_GA4_ID. Set before any ad spend — this data cannot be backfilled." },
     { name: "Meta Pixel", ready: has("NEXT_PUBLIC_META_PIXEL_ID"),
@@ -32,7 +34,8 @@ function integrations(): Row[] {
   ];
 }
 
-export default function SetupPage() {
+export default async function SetupPage() {
+  if (!await isAdmin()) redirect("/admin");
   const rows = integrations();
   const pending = outstanding();
   const blockers = rows.filter(r => r.blocking && !r.ready).length + pending.length;
@@ -44,7 +47,7 @@ export default function SetupPage() {
         <span className="eyebrow">LAUNCH READINESS</span>
         <h1>{blockers === 0 ? "Ready to go live." : `${blockers} thing${blockers === 1 ? "" : "s"} left.`}</h1>
         <p>
-          {liveCount} of {rows.length} integrations connected. This page reads live config — nothing here is a guess.
+          {liveCount} of {rows.length} integrations configured. Use the Integrations dashboard to check provider access.
           <br />Keys go in <code>.env</code>; business details go in <code>src/config/client.ts</code>.
         </p>
       </header>

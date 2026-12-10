@@ -1,0 +1,5 @@
+import {redirect} from 'next/navigation';
+import {isAdmin} from '@/lib/admin-auth';
+import {getPrisma,type Row} from '@/lib/prisma';
+export const dynamic='force-dynamic';
+export default async function Page(){if(!await isAdmin())redirect('/admin');let rows:Row[]=[];let error=false;try{const db=getPrisma();if(!db)throw Error();rows=await db.product.groupBy({by:['category'],_count:{_all:true}});}catch{error=true;}return <main className="admin-module"><section className="admin-content"><header className="admin-top"><h1>Collections</h1></header>{error?<p role="alert" className="admin-error">Database unavailable. Check integration settings.</p>:<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Category</th><th>Products</th></tr></thead><tbody>{rows.map(r=><tr key={r.category}><td>{r.category}</td><td>{r._count._all}</td></tr>)}</tbody></table><a href="/admin#products">Manage products and categories</a>{!rows.length&&<p className="admin-empty">No records yet.</p>}</div>}</section></main>}

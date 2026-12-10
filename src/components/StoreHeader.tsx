@@ -1,9 +1,10 @@
 "use client";
 
+import { SeasonalLogo } from "@/components/SeasonalDecor";
 import Link from "next/link";
 import { Menu, ShoppingBag } from "lucide-react";
 import MobileDrawer from "@/components/MobileDrawer";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import MegaSearch from "@/components/MegaSearch";
 import NoticeBar from "@/components/NoticeBar";
@@ -12,14 +13,6 @@ import { BRAND, NAV } from "@/lib/site";
 export default function StoreHeader() {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
-  const [stuck, setStuck] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setStuck(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <>
@@ -27,7 +20,7 @@ export default function StoreHeader() {
         A LITTLE MAGIC, DELIVERED PAN-INDIA <span>✦</span> COMPLIMENTARY GIFT NOTE WITH EVERY ORDER
       </div>
 
-      <header className={`site-header ${stuck ? "header-stuck" : ""}`}>
+      <header className="site-header">
         <button
           className="icon-button mobile-menu"
           aria-label="Open menu"
@@ -38,14 +31,14 @@ export default function StoreHeader() {
           <Menu />
         </button>
 
-        {/* a real page load, not a client route change, so the ribbon plays again */}
-        <a href="/" data-full-reload className="wordmark" aria-label={`${BRAND.name} home`}>
-          <img src="/logo-round.png" alt="" aria-hidden="true" width={46} height={46} />
+        {/* Client-side home navigation. */}
+        <Link href="/" className="wordmark" aria-label={`${BRAND.name} home`}>
+          <span className="seasonal-logo-wrap"><img src="/logo-round.png" alt="" aria-hidden="true" width={46} height={46} /><SeasonalLogo /></span>
           <span className="wordmark__text">
             {BRAND.name.toUpperCase()}
             <small>{BRAND.tagline}</small>
           </span>
-        </a>
+        </Link>
 
         <div className="header-search">
           <MegaSearch />

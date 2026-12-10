@@ -22,8 +22,11 @@ export async function POST(request: NextRequest) {
 
   const order: Row = await prisma.order.findUnique({ where: { orderNumber } });
   if (!order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-  if (order.paymentStatus === "PAID") return NextResponse.json({ error: "Already paid" }, { status: 409 });
+  if (order.status !== "PENDING" || order.paymentStatus === "PAID") return NextResponse.json({ error: "Already paid" }, { status: 409 });
 
+  if (order.razorpayOrderId) return NextResponse.json({ok:true, razorpayOrderId:order.razorpayOrderId, amount:order.totalPaise,currency:"INR",keyId:process.env.RAZORPAY_KEY_ID});
+  const claim = await prisma.order.updateMany({where:{id:order.id,status:"PENDING",razorpayOrderId:null,paymentInitiatedAt:null,OR:[{reservationExpiresAt:null},{reservationExpiresAt:{gt:new Date()}}]},data:{paymentInitiatedAt:new Date()}});
+  if (!claim.count) return NextResponse.json({error:"Payment initiation is expired or requires reconciliation"},{status:409});
   const created = await createRazorpayOrder({
     amountPaise: order.totalPaise,
     receipt: order.orderNumber,
@@ -31,10 +34,11 @@ export async function POST(request: NextRequest) {
   });
   if (!created.ok) return NextResponse.json({ error: "Could not start payment", reason: created.reason }, { status: 502 });
 
-  await prisma.order.update({
-    where: { orderNumber },
+  const saved = await prisma.order.updateMany({
+    where: { orderNumber, razorpayOrderId: null, status: "PENDING" },
     data: { razorpayOrderId: created.id }
-  }).catch(() => { /* paymentRef may not exist on older schemas */ });
+  });
+  if (!saved.count) return NextResponse.json({error:"Payment already initiated; retry"},{status:409});
 
   return NextResponse.json({
     ok: true,

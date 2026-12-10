@@ -6,7 +6,6 @@ import { Check, CreditCard, Gift, Lock, MapPin, Truck, User } from "lucide-react
 import StoreHeader from "@/components/StoreHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PageHero from "@/components/PageHero";
-import { RibbonDivider } from "@/components/Decor";
 import { useCart } from "@/context/CartContext";
 import { formatPrice, imageUrl } from "@/data/products";
 import {
@@ -177,7 +176,6 @@ export default function CheckoutPage() {
             <Link href="/shop" className="button button-light">CONTINUE SHOPPING</Link>
           </div>
         </section>
-        <RibbonDivider />
         <SiteFooter />
       </main>
     );

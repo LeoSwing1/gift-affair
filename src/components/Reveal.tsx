@@ -57,7 +57,7 @@ export default function Reveal({
     <Tag
       ref={ref}
       className={`reveal ${shown ? "reveal-in" : ""} ${className}`.trim()}
-      style={{ transitionDelay: `${delay}ms`, "--reveal-y": `${y}px` } as React.CSSProperties}
+      style={{ transitionDelay: `${Math.min(delay, 100)}ms`, "--reveal-y": `${Math.min(y, 10)}px` } as React.CSSProperties}
       {...rest}
     >
       {children}
@@ -97,7 +97,7 @@ export function RevealGroup({
     <div
       ref={ref}
       className={`reveal-group ${shown ? "reveal-in" : ""} ${className}`.trim()}
-      style={{ "--reveal-step": `${step}ms` } as React.CSSProperties}
+      style={{ "--reveal-step": `${Math.min(step, 25)}ms` } as React.CSSProperties}
       {...rest}
     >
       {children}

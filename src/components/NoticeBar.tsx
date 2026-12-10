@@ -1,5 +1,6 @@
 "use client";
 
+import {usePublicFeed} from "@/lib/public-feed";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Megaphone } from "lucide-react";
@@ -13,25 +14,10 @@ type Notice = { id: string; text: string; href?: string | null; tone?: string | 
  * /api/notices. Falls back to DEFAULT_NOTICES when nothing is set.
  */
 export default function NoticeBar() {
-  const [notices, setNotices] = useState<Notice[]>(DEFAULT_NOTICES);
+  const data = usePublicFeed<{notices:Notice[]}>("/api/notices");
+  const notices: Notice[] = Array.isArray(data?.notices) ? data.notices : DEFAULT_NOTICES;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    const load = () =>
-      fetch("/api/notices")
-        .then(r => r.json())
-        .then(data => {
-          if (!alive) return;
-          if (Array.isArray(data.notices) && data.notices.length) setNotices(data.notices);
-        })
-        .catch(() => { /* keep the defaults */ });
-    load();
-    // pick up an admin change without a reload
-    const poll = window.setInterval(load, 60000);
-    return () => { alive = false; window.clearInterval(poll); };
-  }, []);
 
   useEffect(() => {
     if (paused || notices.length < 2) return;

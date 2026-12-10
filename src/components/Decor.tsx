@@ -1,3 +1,4 @@
+import React from "react";
 /**
  * Shared decorative motifs — ribbons, knots, bows and abstract shapes.
  * All are presentational and aria-hidden; none accept user input.
@@ -104,16 +105,24 @@ export function ConfettiField({ density = 18 }: { density?: number }) {
     const seed = (i * 97) % 100;
     const seed2 = (i * 53) % 100;
     const kind = i % 3;
+    /* Every bit falls its own distance, at its own speed, tumbling its own
+       way. The rotation goes in a CSS variable rather than an inline
+       transform, because the keyframes own `transform` and would otherwise
+       wipe it — which is what made every piece rock in unison on the spot. */
     return (
       <span
         key={i}
         className={`cf-bit cf-bit--${kind}`}
         style={{
           left: `${seed}%`,
-          top: `${seed2}%`,
-          animationDelay: `${(i % 7) * 0.6}s`,
-          transform: `rotate(${(i * 37) % 180}deg)`
-        }}
+          top: `${seed2 - 18}%`,
+          "--spin": `${(i * 37) % 180}deg`,
+          "--fall": `${240 + ((i * 71) % 340)}px`,
+          "--drift": `${((i * 43) % 90) - 38}px`,
+          "--tumble": `${((i % 2) ? 1 : -1) * (320 + ((i * 59) % 520))}deg`,
+          "--dur": `${13 + ((i * 29) % 11)}s`,
+          animationDelay: `${-((i * 31) % 17)}s`
+        } as React.CSSProperties}
       />
     );
   });

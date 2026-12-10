@@ -5,7 +5,6 @@ import SiteFooter from "@/components/SiteFooter";
 import PageHero from "@/components/PageHero";
 import Accordion from "@/components/Accordion";
 import Reveal from "@/components/Reveal";
-import { RibbonDivider } from "@/components/Decor";
 import { FAQS, BRAND, waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -51,7 +50,6 @@ export default function FaqPage() {
         </Reveal>
       </section>
 
-      <RibbonDivider />
       <SiteFooter />
       <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </main>

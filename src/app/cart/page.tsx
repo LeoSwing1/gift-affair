@@ -243,9 +243,9 @@ export default function CartPage() {
         </aside>
       </section>
 
-      <RibbonDivider />
-
       {suggestions.length > 0 && (
+        <>
+        <RibbonDivider />
         <section className="section">
           <Reveal className="section-heading">
             <div><span className="eyebrow">ADD A LITTLE MORE</span><h2>Goes well <i>with these.</i></h2></div>
@@ -255,6 +255,7 @@ export default function CartPage() {
             {suggestions.map(p => <ProductCard key={p.slug} product={p} listName="Cart upsell" />)}
           </RevealGroup>
         </section>
+        </>
       )}
 
       <SiteFooter />

@@ -14,7 +14,7 @@ export function useCoupons() {
     let alive = true;
     fetch("/api/coupons")
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (alive && Array.isArray(d?.coupons) && d.coupons.length) setCoupons(d.coupons); })
+      .then(d => { if (alive && Array.isArray(d?.coupons)) setCoupons(d.coupons); })
       .catch(() => undefined);
     return () => { alive = false; };
   }, []);

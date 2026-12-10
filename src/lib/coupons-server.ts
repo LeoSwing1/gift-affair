@@ -7,17 +7,16 @@ import { COUPONS, type Coupon } from "@/lib/site";
  */
 export async function liveCoupons(): Promise<Coupon[]> {
   const prisma = getPrisma();
-  if (!prisma) return COUPONS;
+  if (!prisma) return [];
   try {
     const rows: Row[] = await prisma.coupon.findMany({
       where: { active: true },
       orderBy: { position: "asc" }
     });
-    if (!rows.length) return COUPONS;
     return rows.map(r => ({
       code: r.code, label: r.label, type: r.type, value: r.value, minCart: r.minCart
     })) as Coupon[];
   } catch {
-    return COUPONS;
+    return [];
   }
 }

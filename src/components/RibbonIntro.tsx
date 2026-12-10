@@ -19,8 +19,10 @@ export default function RibbonIntro({ onFinish, autoAfter = 1000 }: { onFinish: 
   const tailLeft = useRef<SVGPathElement>(null);
   const tailRight = useRef<SVGPathElement>(null);
   const knot = useRef<SVGGElement>(null);
+  const [burst, setBurst] = useState(false);
   const [gone, setGone] = useState(false);
-  const [opening, setOpening] = useState(false);
+  const opening = useRef(false);
+  const timeline = useRef<gsap.core.Timeline | null>(null);
 
   const close = useCallback(() => {
     document.body.classList.remove("intro-locked");
@@ -29,9 +31,12 @@ export default function RibbonIntro({ onFinish, autoAfter = 1000 }: { onFinish: 
   }, [onFinish]);
 
   const unwrap = useCallback(() => {
-    if (opening) return;
-    setOpening(true);
+    if (opening.current) return;
+    opening.current = true;
+    setBurst(true);
     const tl = gsap.timeline({ onComplete: close });
+    timeline.current = tl;
+    tl.timeScale(1.8);
     tl.to(".intro-copy", { y: -46, opacity: 0, duration: 0.34, ease: "power2.out" }, 0)
       .to(".intro-brand", { y: -26, opacity: 0, duration: 0.4, ease: "power2.out" }, 0)
       .to(".intro-spark", { scale: 2.4, opacity: 0, duration: 0.7, ease: "power2.out", stagger: 0.07 }, 0)
@@ -50,7 +55,7 @@ export default function RibbonIntro({ onFinish, autoAfter = 1000 }: { onFinish: 
       .to(".gift-sheen", { opacity: 0, duration: 0.5 }, 0.7)
       .to(overlay.current, { backgroundColor: "rgba(250,245,253,0)", duration: 0.5, ease: "power1.in" }, 0.72)
       .to(overlay.current, { opacity: 0, duration: 0.46, ease: "power1.in" }, 1.2);
-  }, [opening, close]);
+  }, [close]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { close(); return; }
@@ -58,6 +63,8 @@ export default function RibbonIntro({ onFinish, autoAfter = 1000 }: { onFinish: 
     const timer = window.setTimeout(unwrap, autoAfter);
     return () => {
       window.clearTimeout(timer);
+      timeline.current?.kill();
+      opening.current = false;
       document.body.classList.remove("intro-locked");
     };
   }, [close, unwrap, autoAfter]);
@@ -77,6 +84,15 @@ export default function RibbonIntro({ onFinish, autoAfter = 1000 }: { onFinish: 
       <div className="gift-panel gift-left" />
       <div className="gift-panel gift-right" />
       <div className="gift-sheen" />
+      <div className={`intro-confetti ${burst ? "is-burst" : ""}`} aria-hidden="true">
+        {Array.from({ length: 20 }, (_, i) => {
+          const angle = i * Math.PI * 2 / 20;
+          return <span key={i} className={`intro-confetti-piece piece-${i % 3}`} style={{
+            "--angle": `${i * 18}deg`, "--dx": `${Math.cos(angle) * 160}px`,
+            "--dy": `${Math.sin(angle) * 160}px`, "--tint": ["#9340c2", "#c9a15b", "#d4a1ec", "#6d2187"][i % 4]
+          } as React.CSSProperties}><i /></span>;
+        })}
+      </div>
       <div className="intro-spark spark-one">&#10022;</div>
       <div className="intro-spark spark-two">&#10023;</div>
       <div className="intro-spark spark-three">&#10022;</div>

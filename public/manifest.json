@@ -1,0 +1,23 @@
+{
+  "name": "Gift Affairs — Beautiful Affairs of Gifts and Feelings",
+  "short_name": "Gift Affairs",
+  "description": "Curated gift hampers, personalised gifting and corporate gifts, delivered across India.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf6fd",
+  "theme_color": "#5a1769",
+  "lang": "en-IN",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Shop all gifts", "url": "/shop" },
+    { "name": "Track an order", "url": "/track" },
+    { "name": "Corporate gifting", "url": "/corporate" }
+  ]
+}

@@ -11,14 +11,15 @@ type Notice = { id: string; text: string; href?: string | null; tone?: string | 
 export default function AdminNoticesPage() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [source, setSource] = useState("");
+  const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
   useEffect(() => {
-    fetch("/api/notices")
-      .then(r => r.json())
-      .then(data => { setNotices(data.notices ?? DEFAULT_NOTICES); setSource(data.source ?? ""); })
-      .catch(() => setNotices(DEFAULT_NOTICES));
+    fetch("/api/notices?editor=1", { cache: "no-store" })
+      .then(async r => { const data = await r.json(); if (!r.ok) throw new Error(data.error || "Could not load notices"); return data; })
+      .then(data => { setNotices(data.notices); setSource(data.source); setLoaded(true); })
+      .catch(error => setNote(error.message || "Could not load notices. Refresh to retry."));
   }, []);
 
   const update = (i: number, patch: Partial<Notice>) =>
@@ -64,6 +65,7 @@ export default function AdminNoticesPage() {
       </header>
 
       <section className="setup-block">
+        {!loaded && !note && <p role="status">Loading notices…</p>}
         <div className="notice-editor">
           {notices.map((notice, i) => (
             <div className="notice-row" key={i}>
@@ -85,6 +87,7 @@ export default function AdminNoticesPage() {
                   <option value="alert">Alert</option>
                 </select>
               </div>
+              <label><input type="checkbox" checked={notice.active !== false} onChange={e => update(i, { active: e.target.checked })} /> Visible</label>
               <div className="notice-row__tools">
                 <button onClick={() => move(i, -1)} aria-label="Move up">↑</button>
                 <button onClick={() => move(i, 1)} aria-label="Move down">↓</button>
@@ -95,22 +98,22 @@ export default function AdminNoticesPage() {
         </div>
 
         <div className="notice-editor__actions">
+          <button className="chip" disabled={!loaded || busy} onClick={() => setNotices(DEFAULT_NOTICES.map(n => ({ ...n, active: true })))}>Restore defaults</button>
           <button
             className="chip"
             onClick={() => setNotices(list => [...list, { id: `n${Date.now()}`, text: "", href: "", active: true }])}
-            disabled={notices.length >= 8}
+            disabled={!loaded || busy || notices.length >= 8}
           >
             <Plus size={12} /> Add a notice
           </button>
-          <button className="button button-dark" onClick={save} disabled={busy}>
+          <button className="button button-dark" onClick={save} disabled={!loaded || busy || !notices.some(n => n.text.trim())}>
             {busy ? "PUBLISHING…" : "PUBLISH TO SITE"}
           </button>
         </div>
 
         {note && <p className="setup-done"><Check size={14} /> {note}</p>}
         <p className="small-print" style={{ marginTop: 14 }}>
-          Publishing needs the database connected and an admin session. Without it the storefront keeps
-          showing the defaults from <code>src/lib/site.ts</code>.
+          Uncheck Visible to hide a notice. Uncheck every notice to hide the entire bar. Keep at least one notice saved.
         </p>
       </section>
 

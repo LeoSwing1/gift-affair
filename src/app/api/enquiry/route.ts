@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendBrevoEmail } from "@/lib/brevo";
+import { getPrisma } from "@/lib/prisma";
+import { randomUUID } from "node:crypto";
 import { BRAND } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -58,8 +60,11 @@ export async function POST(request: NextRequest) {
     extra["Order number"] = clean(body.orderNumber, 40);
   }
 
-  const reference = `${kind === "corporate" ? "GA-CORP" : "GA-MSG"}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+  const reference = `${kind === "corporate" ? "GA-CORP" : "GA-MSG"}-${randomUUID().slice(0,12).toUpperCase()}`;
 
+  if (kind === "corporate") {
+    try { const db = getPrisma(); if (!db) throw Error(); await db.corporateLead.create({data:{reference,name,email,phone,message,details:extra}}); } catch { return NextResponse.json({error:"Unable to save enquiry. Please try again."},{status:503}); }
+  }
   const rows = Object.entries(extra)
     .filter(([, v]) => v)
     .map(([k, v]) => `<tr><td style="padding:6px 10px;color:#7a6a86">${escapeHtml(k)}</td><td style="padding:6px 10px"><strong>${escapeHtml(v)}</strong></td></tr>`)
@@ -84,12 +89,12 @@ export async function POST(request: NextRequest) {
     subject: `${kind === "corporate" ? "Corporate enquiry" : "Website message"} — ${name} (${reference})`,
     htmlContent: html,
     replyTo: { email, name }
-  });
+  }).catch(()=>({sent:false}));
 
   return NextResponse.json({
-    ok: true,
+    ok: kind === "corporate" || mail.sent,
     reference,
     delivered: mail.sent,
-    note: mail.sent ? null : "Email isn't connected yet, so this was recorded but not sent."
+    note: mail.sent ? null : kind === "corporate" ? "Enquiry saved; email notification unavailable." : "Email unavailable; please contact us directly."
   }, { status: 201 });
 }

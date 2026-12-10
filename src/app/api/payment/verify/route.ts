@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPrisma, type Row } from "@/lib/prisma";
-import { verifyPaymentSignature } from "@/lib/integrations/razorpay";
-import { orderEmailHtml, sendBrevoEmail } from "@/lib/brevo";
-import { notifyOrderConfirmed } from "@/lib/integrations/whatsapp";
-import { createShipment, shiprocketReady } from "@/lib/integrations/shiprocket";
-import { BRAND } from "@/lib/site";
+import { verifyPaymentSignature, capturedPayment } from "@/lib/integrations/razorpay";
+import { announceConfirmedOrder } from "@/lib/order-notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +14,7 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const { orderNumber, razorpay_order_id, razorpay_payment_id, razorpay_signature } = body ?? {};
 
-  if (!orderNumber || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+  if ([orderNumber, razorpay_order_id, razorpay_payment_id, razorpay_signature].some(v => typeof v !== "string" || !v || v.length > 128)) {
     return NextResponse.json({ error: "Missing payment details" }, { status: 400 });
   }
 
@@ -34,50 +31,15 @@ export async function POST(request: NextRequest) {
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: "Database is not configured" }, { status: 503 });
 
-  const order: Row = await prisma.order.update({
-    where: { orderNumber },
-    data: { paymentStatus: "PAID", status: "CONFIRMED", razorpayPaymentId: razorpay_payment_id },
-    include: { items: true }
-  });
+  const existing = await prisma.order.findUnique({where:{orderNumber}});
+  if (!existing || existing.razorpayOrderId !== razorpay_order_id || existing.status === "CANCELLED") return NextResponse.json({error:"Order mismatch"},{status:409});
+  if (existing.paymentStatus === "PAID") return NextResponse.json({ok:existing.razorpayPaymentId === razorpay_payment_id,orderNumber});
+  if (!(await capturedPayment(razorpay_payment_id, razorpay_order_id, existing.totalPaise))) return NextResponse.json({error:"Payment not captured"},{status:409});
+  const changed = await prisma.order.updateMany({where:{orderNumber,razorpayOrderId:razorpay_order_id,paymentStatus:{not:"PAID"},status:"PENDING"},data:{paymentStatus:"PAID",status:"CONFIRMED",razorpayPaymentId:razorpay_payment_id}});
+  if (!changed.count) return NextResponse.json({error:"Order state changed; check tracking"},{status:409});
+  /* This caller won the updateMany above, so it owns the notifications.
+     They must never fail the payment, hence no await on the result path. */
+  await announceConfirmedOrder(orderNumber, "checkout");
 
-  /* downstream notifications must never fail the payment */
-  const rupees = (order.totalPaise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-
-  await sendBrevoEmail({
-    to: order.email,
-    name: order.customerName,
-    subject: `Your ${BRAND.name} order ${order.orderNumber} is confirmed`,
-    htmlContent: orderEmailHtml({
-      orderNumber: order.orderNumber,
-      customerName: order.customerName,
-      totalPaise: order.totalPaise,
-      items: order.items.map((i: Row) => ({ productName: i.productName, quantity: i.quantity })),
-      status: "CONFIRMED"
-    })
-  }).catch(() => null);
-
-  await notifyOrderConfirmed(order.phone, order.customerName, order.orderNumber, rupees).catch(() => null);
-
-  if (shiprocketReady()) {
-    const address = (order.addressJson ?? {}) as Row;
-    await createShipment({
-      orderNumber: order.orderNumber,
-      orderDate: new Date(order.createdAt ?? Date.now()).toISOString().slice(0, 10),
-      customerName: order.customerName,
-      email: order.email,
-      phone: order.phone,
-      address: {
-        line1: address.line1 ?? "", line2: address.line2 ?? "",
-        city: address.city ?? "", state: address.state ?? "", pincode: address.pincode ?? ""
-      },
-      items: order.items.map((i: Row) => ({
-        name: i.productName, sku: i.productSlug ?? i.productName,
-        units: i.quantity, sellingPrice: (i.unitPricePaise ?? 0) / 100
-      })),
-      subTotal: order.totalPaise / 100,
-      weightKg: 1.2
-    }).catch(() => null);
-  }
-
-  return NextResponse.json({ ok: true, orderNumber: order.orderNumber, status: "CONFIRMED" });
+  return NextResponse.json({ ok: true, orderNumber, status: "CONFIRMED" });
 }

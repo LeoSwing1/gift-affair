@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { storefrontTheme } from "@/lib/theme-server";
+import LiveTheme from "@/components/LiveTheme";
 import Script from "next/script";
 import "./globals.css";
 import Providers from "@/components/Providers";
@@ -26,10 +28,32 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
-  alternates: { canonical: "/" }
+  alternates: { canonical: "/" },
+  /* logo-192 and logo-512 were sitting in /public unreferenced, so phones
+     fell back to a screenshot for the home-screen icon. */
+  manifest: "/manifest.json",
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    shortcut: ["/icon.png"]
+  },
+  appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: "default" }
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+/* Colours the browser chrome on Android and the iOS status bar. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#5a1769" },
+    { media: "(prefers-color-scheme: dark)", color: "#2c0937" }
+  ],
+  width: "device-width",
+  initialScale: 1,
+  colorScheme: "light"
+};
+
+export const dynamic = "force-dynamic";
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const theme = await storefrontTheme();
   const org = {
     "@context": "https://schema.org",
     "@type": "OnlineStore",
@@ -43,9 +67,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   };
 
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" data-theme={theme.id} data-intensity={theme.intensity} suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <Providers><LiveTheme />{children}</Providers>
 
         <script
           type="application/ld+json"

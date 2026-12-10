@@ -20,6 +20,9 @@ model Product {
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  metadata    Json?
+  seoTitle String?
+  seoDescription String?
   images      ProductImage[]
   variants    ProductVariant[]
   orderItems  OrderItem[]
@@ -66,6 +69,8 @@ model Order {
   totalPaise            Int
   status                String      @default("PENDING")
   paymentStatus         String      @default("UNPAID")
+  reservationExpiresAt  DateTime?
+  paymentInitiatedAt    DateTime?
   razorpayOrderId       String?     @unique
   razorpayPaymentId     String?
   courierName           String?
@@ -74,6 +79,7 @@ model Order {
   createdAt             DateTime    @default(now())
   items                 OrderItem[]
   @@index([status, createdAt])
+  @@index([status, reservationExpiresAt])
 }
 
 model OrderItem {
@@ -125,4 +131,112 @@ model Coupon {
   createdAt DateTime @default(now())
 
   @@index([active, position])
+}
+
+model StoreTheme {
+  id String @id
+  active String @default("signature")
+  previous String @default("signature")
+  automatic Boolean @default(false)
+  intensity String @default("subtle")
+  updatedAt DateTime @updatedAt
+}
+
+model ThemeSchedule {
+ id String @id @default(cuid())
+ theme String
+ startsAt DateTime
+ endsAt DateTime
+ priority Int @default(0)
+ createdAt DateTime @default(now())
+ @@index([startsAt, endsAt])
+}
+
+model StoreCampaign {
+ id String @id @default(cuid())
+ headline String
+ message String
+ imageUrl String?
+ startsAt DateTime
+ endsAt DateTime
+ priority Int @default(0)
+ active Boolean @default(true)
+ createdAt DateTime @default(now())
+ @@index([active, startsAt, endsAt])
+}
+model CorporateLead {
+ id String @id @default(cuid())
+ reference String @unique
+ name String
+ email String
+ phone String
+ message String
+ details Json
+ status String @default("NEW")
+ createdAt DateTime @default(now())
+}
+
+model AutomationRun {
+ id String @id @default(cuid())
+ kind String
+ status String
+ detail String?
+ createdAt DateTime @default(now())
+ @@index([createdAt])
+}
+model ContentDraft {
+ id String @id @default(cuid())
+ kind String
+ content String @db.Text
+ status String @default("DRAFT")
+ createdAt DateTime @default(now())
+}
+
+model HomepageBlock {
+ id String @id @default(cuid())
+ headline String
+ body String @db.Text
+ imageUrl String?
+ position Int @default(0)
+ published Boolean @default(false)
+ updatedAt DateTime @updatedAt
+}
+model GiftReminder {
+ id String @id @default(cuid())
+ email String
+ occasion String
+ dueAt DateTime
+ status String @default("PENDING")
+ consentAt DateTime @default(now())
+ @@index([status,dueAt])
+}
+
+model MediaAsset {
+ id String @id @default(cuid())
+ url String @unique
+ alt String
+ season String
+ createdAt DateTime @default(now())
+}
+model LoyaltyAdjustment {
+ id String @id @default(cuid())
+ email String
+ points Int
+ reason String
+ createdAt DateTime @default(now())
+ @@index([email])
+}
+
+model Fulfilment {
+  orderId String @id
+  providerOrderId String?
+  shipmentId String?
+  awb String?
+  courier String?
+  labelUrl String?
+  pickupRequested Boolean @default(false)
+  providerStatus String?
+  operation String?
+  error String?
+  updatedAt DateTime @updatedAt
 }

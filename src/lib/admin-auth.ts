@@ -2,7 +2,10 @@ import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const COOKIE = "tga_admin_session";
-const isProd = process.env.NODE_ENV === "production";
+/* NODE_ENV can be set by an env file, a host or a build step, so it is not a
+   safe gate for credentials. The built-in login now needs an explicit
+   opt-in, which no deployment sets by accident. */
+const devLoginAllowed = process.env.ALLOW_DEV_ADMIN_LOGIN === "true";
 
 /* Local defaults so the panel works the moment you run it. They apply in
    development only — in production the env vars must be set, otherwise
@@ -12,15 +15,15 @@ const DEV_PASSWORD = "vsm@123";
 const DEV_SECRET = "gift-affairs-local-development-session-secret";
 
 export function adminEmail() {
-  return (process.env.ADMIN_EMAIL || (isProd ? "" : DEV_EMAIL)).trim().toLowerCase();
+  return (process.env.ADMIN_EMAIL || (devLoginAllowed ? DEV_EMAIL : "")).trim().toLowerCase();
 }
 
 function adminPassword() {
-  return process.env.ADMIN_PASSWORD || (isProd ? "" : DEV_PASSWORD);
+  return process.env.ADMIN_PASSWORD || (devLoginAllowed ? DEV_PASSWORD : "");
 }
 
 function sessionSecret() {
-  const secret = process.env.ADMIN_SESSION_SECRET || (isProd ? "" : DEV_SECRET);
+  const secret = process.env.ADMIN_SESSION_SECRET || (devLoginAllowed ? DEV_SECRET : "");
   if (!secret || secret.length < 32) {
     throw new Error("ADMIN_SESSION_SECRET must contain at least 32 characters");
   }

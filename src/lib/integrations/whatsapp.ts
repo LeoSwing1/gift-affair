@@ -1,6 +1,7 @@
 /**
  * WhatsApp Business API (Meta Cloud API shape — AiSensy, Interakt and Wati
- * all proxy this). Inert without WHATSAPP_TOKEN and WHATSAPP_PHONE_ID.
+ * all proxy this). Inert without WHATSAPP_TOKEN and a phone id
+ * (WHATSAPP_PHONE_ID or WHATSAPP_PHONE_NUMBER_ID — both are accepted).
  *
  * Template messages are the only thing Meta allows outside a 24-hour
  * customer-initiated window, so order updates must use approved templates.
@@ -9,7 +10,10 @@
  */
 
 const TOKEN = process.env.WHATSAPP_TOKEN || process.env.WHATSAPP_API_KEY || "";
-const PHONE_ID = process.env.WHATSAPP_PHONE_ID || process.env.WHATSAPP_SENDER_ID || "";
+const PHONE_ID = process.env.WHATSAPP_PHONE_ID
+  || process.env.WHATSAPP_PHONE_NUMBER_ID   // the name Meta's own console uses
+  || process.env.WHATSAPP_SENDER_ID
+  || "";
 const VERSION = "v21.0";
 
 export const whatsappReady = () => Boolean(TOKEN && PHONE_ID);

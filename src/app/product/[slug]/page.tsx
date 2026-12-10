@@ -19,7 +19,7 @@ import { getPrisma } from "@/lib/prisma";
 
 /* Cached for a minute so navigation is instant; the database (when wired)
    is still picked up within 60s, and revalidation happens in the background. */
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return products.map(p => ({ slug: p.slug }));
@@ -27,14 +27,14 @@ export function generateStaticParams() {
 
 async function resolve(slug: string): Promise<Product | undefined> {
   const prisma = getPrisma();
-  if (!prisma) return products.find(p => p.slug === slug);
+  if (!prisma) return process.env.NODE_ENV === "production" ? undefined : products.find(p => p.slug === slug);
   try {
     const record = await prisma.product.findFirst({
       where: { slug, active: true },
       include: { images: { orderBy: { position: "asc" } } }
     });
     if (record) {
-      const demo = products.find(p => p.slug === slug);
+      const demo = record.metadata ?? {};
       return {
         slug: record.slug,
         name: record.name,
@@ -54,14 +54,14 @@ async function resolve(slug: string): Promise<Product | undefined> {
         customizable: demo?.customizable ?? false,
         personalisation: demo?.personalisation ?? ["message"],
         weight: demo?.weight ?? "Gift-ready",
-        rating: demo?.rating ?? 0,
-        reviewCount: demo?.reviewCount ?? 0,
+        rating: 0,
+        reviewCount: 0,
         dispatchDays: demo?.dispatchDays ?? 2
       };
     }
-    return products.find(p => p.slug === slug);
+    return undefined;
   } catch {
-    return products.find(p => p.slug === slug);
+    return process.env.NODE_ENV === "production" ? undefined : products.find(p => p.slug === slug);
   }
 }
 
@@ -69,13 +69,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const product = await resolve(slug);
   if (!product) return { title: "Gift not found" };
+  let seo: {seoTitle?: string; seoDescription?: string} = {};
+  try { seo = await getPrisma()?.product.findUnique({where:{slug},select:{seoTitle:true,seoDescription:true}}) ?? {}; } catch {}
+  const title = seo.seoTitle || product.name;
+  const description = seo.seoDescription || product.description.slice(0,160);
   return {
-    title: product.name,
-    description: product.description.slice(0, 160),
+    title,
+    description,
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
-      title: `${product.name} | ${BRAND.name}`,
-      description: product.description.slice(0, 160),
+      title: `${title} | ${BRAND.name}`,
+      description,
       type: "website",
       images: [{ url: imageUrl(product.images?.[0] ?? "", 1200) }]
     }
@@ -88,7 +92,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
 
   const related = relatedTo(product, products, 4);
-  const productReviews = reviewsForProduct(product.slug);
+  const productReviews = process.env.NODE_ENV === "production" ? [] : reviewsForProduct(product.slug);
   const inStock = product.stock !== 0;
 
   const jsonLd = {
@@ -208,9 +212,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <StatsBand tone="cream" />
 
-      <RibbonDivider />
-
       {related.length > 0 && (
+        <>
+        <RibbonDivider />
         <section className="section related-section">
           <Reveal className="section-heading">
             <div>
@@ -223,6 +227,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {related.map(p => <ProductCard key={p.slug} product={p} listName="Related" />)}
           </RevealGroup>
         </section>
+        </>
       )}
 
       <SiteFooter />
@@ -230,7 +235,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
     </main>
   );

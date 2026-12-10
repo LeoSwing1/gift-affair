@@ -1,43 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/context/CartContext";
 import RouteTransition from "@/components/RouteTransition";
-import Interactive from "@/components/Interactive";
-import RibbonIntro from "@/components/RibbonIntro";
 import PageFade from "@/components/PageFade";
-import SmoothScroll from "@/components/SmoothScroll";
-import AmbientParticles from "@/components/AmbientParticles";
+import dynamic from "next/dynamic";
+const RibbonIntro = dynamic(() => import("@/components/RibbonIntro"), {ssr:false});
 import ScrollAnimator from "@/components/ScrollAnimator";
 import CartToast from "@/components/CartToast";
 
-/**
- * Two loaders, two jobs.
- *
- *  - RibbonIntro plays once per full document load, so it is what you get on
- *    arrival, on a refresh, and whenever the logo is clicked (that link does a
- *    real page load on purpose).
- *  - PageFade is the one-second logo fade for moving between pages inside the
- *    site, where nothing reloads.
- */
+/** Homepage document-load ribbon introduction and non-blocking navigation feedback. */
 export default function Providers({ children }: { children: React.ReactNode }) {
-  const [introDone, setIntroDone] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
+  const finish = useCallback(() => setShowIntro(false), []);
   const pathname = usePathname();
   /* the admin is a work tool — no sparkles, no grain, no gift-box intro */
   const storefront = !pathname.startsWith("/admin");
 
+  const initialPath = useRef(pathname);
+  useEffect(() => {
+    if(initialPath.current !== "/" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setShowIntro(true);
+  // Only the initial document mount, not client-side navigation.
+  }, []);
+  useEffect(() => { if(pathname !== "/") setShowIntro(false); }, [pathname]);
   return (
     <CartProvider>
-      {storefront && !introDone && <RibbonIntro onFinish={() => setIntroDone(true)} />}
-      {storefront && <span className="grain" aria-hidden="true" />}
-      {storefront && <AmbientParticles />}
-      <ScrollAnimator />
-      <CartToast />
-      <SmoothScroll />
-      <PageFade />
-      <RouteTransition />
-      <Interactive />
+      {storefront && showIntro && <RibbonIntro onFinish={finish} autoAfter={650} />}
+      {/* PageFade is the one-second logo fade between pages; RouteTransition
+          is the slim progress bar that starts on the click. The fade was
+          built but never mounted, so page changes had no logo at all. */}
+      {storefront && <><CartToast /><PageFade /><RouteTransition /><ScrollAnimator /></>}
       {children}
     </CartProvider>
   );

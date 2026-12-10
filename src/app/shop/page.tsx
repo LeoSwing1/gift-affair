@@ -1,5 +1,6 @@
 "use client";
 
+import { publicFeed } from "@/lib/public-feed";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Search, SlidersHorizontal, X } from "lucide-react";
 import StoreHeader from "@/components/StoreHeader";
@@ -34,7 +35,7 @@ const EMPTY: Filters = {
 const PAGE_SIZE = 12;
 
 export default function ShopPage() {
-  const [catalog, setCatalog] = useState<Product[]>(seed);
+  const [catalog, setCatalog] = useState<Product[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("featured");
@@ -43,16 +44,21 @@ export default function ShopPage() {
   const [drawer, setDrawer] = useState(false);
   const searchTimer = useRef<number | undefined>(undefined);
 
-  /* catalogue: database when configured, bundled demo data otherwise */
+  /* The live catalogue is the database. In development it falls back to the
+     bundled demo products so the shop is usable before anyone has run a
+     migration — the same rule the product page already follows. Production
+     never shows demo stock: an empty database means an empty shop, on
+     purpose, because placeholder products must not look purchasable. */
   useEffect(() => {
-    fetch("/api/catalog")
-      .then(r => r.json())
+    publicFeed<{source:string;products:Product[]}>("/api/catalog",5000)
       .then(data => {
         if (data.source === "database" && Array.isArray(data.products) && data.products.length) {
           setCatalog(data.products as Product[]);
+        } else if (process.env.NODE_ENV !== "production") {
+          setCatalog(seed);
         }
       })
-      .catch(() => { /* keep the bundled catalogue */ })
+      .catch(() => { setCatalog(process.env.NODE_ENV !== "production" ? seed : []); })
       .finally(() => setLoaded(true));
   }, []);
 

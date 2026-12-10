@@ -1,0 +1,5 @@
+import {redirect} from 'next/navigation';
+import {isAdmin} from '@/lib/admin-auth';
+import {getPrisma,type Row} from '@/lib/prisma';
+export const dynamic='force-dynamic';
+export default async function Page(){if(!await isAdmin())redirect('/admin');let rows:Row[]=[];let error=false;try{const db=getPrisma();if(!db)throw Error();rows=await db.orderItem.groupBy({by:['productName'],where:{order:{paymentStatus:'PAID',createdAt:{gte:new Date(Date.now()-30*86400000)}}},_sum:{quantity:true},orderBy:{_sum:{quantity:'desc'}},take:100});}catch{error=true;}return <main className="admin-module"><section className="admin-content"><header className="admin-top"><h1>Sales reports</h1></header>{error?<p role="alert" className="admin-error">Database unavailable. Check integration settings.</p>:<div className="admin-table-wrap"><p>Units sold in paid orders over the last 30 days.</p><table className="admin-table"><thead><tr><th>Product</th><th>Units sold</th></tr></thead><tbody>{rows.map(r=><tr key={r.productName}><td>{r.productName}</td><td>{r._sum.quantity}</td></tr>)}</tbody></table>{!rows.length&&<p className="admin-empty">No records yet.</p>}</div>}</section></main>}

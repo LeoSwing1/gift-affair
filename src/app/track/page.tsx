@@ -7,7 +7,6 @@ import StoreHeader from "@/components/StoreHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
-import { RibbonDivider } from "@/components/Decor";
 import { BRAND, waLink } from "@/lib/site";
 
 const STAGES = [
@@ -186,7 +185,6 @@ export default function TrackPage() {
           </Reveal>
         </section>
 
-        <RibbonDivider />
         <SiteFooter />
       </main>
     );
@@ -262,7 +260,6 @@ export default function TrackPage() {
         </Reveal>
       </section>
 
-      <RibbonDivider />
       <SiteFooter />
     </main>
   );

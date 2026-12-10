@@ -30,10 +30,11 @@ async function login() {
   return token;
 }
 
-async function call(path: string, init: RequestInit = {}) {
+export async function call(path: string, init: RequestInit = {}) {
   const jwt = await login();
   const response = await fetch(`${BASE}${path}`, {
     ...init,
+    signal: AbortSignal.timeout(20000),
     headers: { authorization: `Bearer ${jwt}`, "content-type": "application/json", ...(init.headers || {}) },
     cache: "no-store"
   });
