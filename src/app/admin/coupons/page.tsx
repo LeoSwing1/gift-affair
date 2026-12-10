@@ -75,7 +75,7 @@ export default function AdminCouponsPage() {
       </header>
 
       <section className="setup-block">
-        <div className="notice-editor">
+        <div className="notice-editor coupon-editor">
           {coupons.map((c, i) => (
             <div className="notice-row" key={i}>
               <span className="notice-row__grip">{describe(c)}</span>

@@ -1527,6 +1527,33 @@ html{scroll-behavior:auto}
 @media(max-width:620px){.intro-confetti{--orbit-radius:clamp(80px,32vw,150px)}.intro-confetti-piece:nth-child(even){display:none}.intro-confetti-piece i{width:6px;height:10px}}
 @media(prefers-reduced-motion:reduce){.intro-confetti,.intro-confetti-piece i{animation:none!important}}
 
+/* ───────── admin: baseline for unclassed controls ─────────
+   Several admin pages were written with bare <button> and <select> elements,
+   so they rendered in the browser's own grey. :not([class]) targets exactly
+   those — anything already carrying a class keeps its own styling, so this
+   cannot override .button, .chip or the sidebar. Placed before the visual
+   editor block so that page's more specific rules still win. */
+.admin-unified button:not([class]):not([disabled]),
+.admin-unified button:not([class])[disabled]{
+  font:600 13px 'DM Sans',sans-serif;color:var(--ink);background:#faf5fd;
+  border:1px solid var(--lilac-pale);border-radius:999px;padding:9px 16px;
+  transition:background .2s,border-color .2s,color .2s}
+.admin-unified button:not([class]):hover:not([disabled]){background:#f1e4fa;border-color:var(--lilac)}
+.admin-unified button:not([class])[disabled]{opacity:.45;cursor:not-allowed}
+
+.admin-unified select:not([class]),
+.admin-unified input:not([class]):not([type=checkbox]):not([type=radio]),
+.admin-unified textarea:not([class]){
+  font:400 14px 'DM Sans',sans-serif;color:var(--ink);background:#fff;
+  border:1px solid #d9cde0;border-radius:8px;padding:9px 12px;
+  transition:border-color .2s,box-shadow .2s}
+.admin-unified select:not([class]){
+  appearance:none;padding-right:34px;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237a6486' stroke-width='1.8'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+.admin-unified :is(input,select,textarea):not([class]):focus-visible{
+  outline:0;border-color:var(--raspberry);box-shadow:0 0 0 3px #8e3cc024}
+
 /* ───────── admin: visual / content editor ─────────
    This page was built with bare elements — every button, select and label
    had no class, so buttons stretched the full width of the grid and their
@@ -1560,3 +1587,15 @@ html{scroll-behavior:auto}
 .visual-editor form.v8-panel button[type=button]:not(:disabled):hover{background:var(--raspberry);border-color:var(--raspberry)}
 .visual-editor .v8-panel button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 @media(max-width:620px){.visual-editor form.v8-panel button{width:100%;text-align:center}}
+
+/* The notices editor puts a 20px drag handle in the first column; the coupon
+   editor puts a label there ("₹300 off over ₹2,000"), which was being clipped
+   to "₹300". Give that column room and lay the row tools out across. */
+.coupon-editor .notice-row{grid-template-columns:minmax(104px,max-content) minmax(0,1fr) auto;align-items:center;padding:14px}
+.coupon-editor .notice-row__grip{padding-top:0;white-space:normal;line-height:1.35}
+.coupon-editor .notice-row__tools{flex-direction:row;gap:6px}
+.coupon-editor .notice-row__tools button{border-radius:50%;width:30px;height:30px}
+@media(max-width:980px){
+.coupon-editor .notice-row{grid-template-columns:1fr auto;gap:10px}
+.coupon-editor .notice-row__grip{grid-column:1/-1}
+}
